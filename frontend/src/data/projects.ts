@@ -20,51 +20,6 @@ const notebookUrl = (file: string) =>
 
 export const projects: ProjectData[] = [
   {
-    id: 12,
-    title: "Statistical Analysis of AI Usage & Online Activity Survey",
-    subtitle: "DESCRIPTIVE & INFERENTIAL STATISTICS",
-    year: "2024",
-    description: "Statistical analysis of a 1,000-respondent survey on AI usage, online activity, and payment and banking channel preferences.",
-    fullDescription: "Analyzed a 1,000-respondent survey in Python using descriptive statistics, percentiles, and frequency and proportion tables across demographic segments, supported by 10+ visualizations such as payment-method trends by age group. Applied z-tests for proportions, confidence intervals, chi-square, and Kolmogorov–Smirnov tests, finding ChatGPT adoption (81.1%) significantly above the 75% benchmark (p < 0.05).",
-    tech: ["Python", "pandas", "SciPy", "statsmodels", "Seaborn", "Hypothesis Testing"],
-    image: surveyAnalysisImg,
-    link: notebookUrl("survey-statistical-analysis.ipynb"),
-    metrics: [
-      { value: "1,000", label: "SURVEY RESPONDENTS" },
-      { value: "4", label: "STATISTICAL TEST FAMILIES" }
-    ]
-  },
-  {
-    id: 13,
-    title: "Data Quality Audit & Energy Consumption Analysis",
-    subtitle: "DATA AUDIT, CLEANING & DECISION-ORIENTED ANALYSIS",
-    year: "2026",
-    description: "End-to-end audit of an hourly building energy dataset, from data quality checks to benchmarked regression models and a documented decision log.",
-    fullDescription: "Audited a 500-row hourly building energy dataset before any modeling: detected 10% missing values in student count and 26 outliers (≈5%) in the target using the IQR method. Compared mean and median imputation and chose the median to preserve the distribution, capped outliers with winsorization instead of dropping rows, one-hot encoded day type, and ran Pearson correlation analysis. Benchmarked Linear and Huber Regression on MAE, RMSE, and R², recorded every analytical choice in a decision log, and concluded that the low R² (≈0.10) made the model an exploratory baseline rather than a basis for operational decisions.",
-    tech: ["Python", "pandas", "scikit-learn", "Data Quality Audit", "Regression", "Matplotlib"],
-    image: dataAuditImg,
-    link: notebookUrl("data-audit-decision-analysis.ipynb"),
-    metrics: [
-      { value: "10%", label: "MISSING DATA IMPUTED" },
-      { value: "2", label: "MODELS BENCHMARKED" }
-    ]
-  },
-  {
-    id: 14,
-    title: "Cell Cycle Simulation & Scenario Analysis",
-    subtitle: "COMPUTATIONAL MODELING & WHAT-IF COMPARISON",
-    year: "2026",
-    description: "Python simulation of cell-cycle phase durations and population growth, comparing a normal cycle against a checkpoint-delay scenario.",
-    fullDescription: "Built a Python model of the cell cycle (G1, S, G2, M) using parameters seeded from a student ID. Computed each phase's share of a 26-hour cycle, simulated population growth over a 72-hour observation window, and ran a what-if comparison against an M-phase checkpoint delay. The scenario showed the M-phase share nearly doubling (3.9% → 7.4%) and growth lagging by one hour per cycle, with results presented in comparison tables and charts.",
-    tech: ["Python", "pandas", "Matplotlib", "Simulation", "Scenario Analysis"],
-    image: cellCycleImg,
-    link: notebookUrl("cell-cycle-simulation.ipynb"),
-    metrics: [
-      { value: "4", label: "PHASES MODELED" },
-      { value: "2", label: "SCENARIOS COMPARED" }
-    ]
-  },
-  {
     id: 1,
     title: "Freelance: KJPP Consultant Ecosystem Application",
     subtitle: "INTERNAL ECOSYSTEM & WORKFLOW AUTOMATION",
@@ -226,6 +181,51 @@ export const projects: ProjectData[] = [
     metrics: [
       { value: "15+", label: "INTERACTIVE SCREENS" },
       { value: "3", label: "USER FLOWS" }
+    ]
+  },
+  {
+    id: 12,
+    title: "Statistical Analysis of AI Usage & Online Activity Survey",
+    subtitle: "DESCRIPTIVE & INFERENTIAL STATISTICS",
+    year: "2024",
+    description: "Statistical analysis of a 1,000-respondent survey on AI usage, online activity, and payment and banking channel preferences.",
+    fullDescription: "Analyzed a 1,000-respondent survey in Python using descriptive statistics, percentiles, and frequency and proportion tables across demographic segments, supported by 10+ visualizations such as payment-method trends by age group. Applied z-tests for proportions, confidence intervals, chi-square, and Kolmogorov–Smirnov tests, finding ChatGPT adoption (81.1%) significantly above the 75% benchmark (p < 0.05).",
+    tech: ["Python", "pandas", "SciPy", "statsmodels", "Seaborn", "Hypothesis Testing"],
+    image: surveyAnalysisImg,
+    link: notebookUrl("survey-statistical-analysis.ipynb"),
+    metrics: [
+      { value: "1,000", label: "SURVEY RESPONDENTS" },
+      { value: "4", label: "STATISTICAL TEST FAMILIES" }
+    ]
+  },
+  {
+    id: 13,
+    title: "Data Quality Audit & Energy Consumption Analysis",
+    subtitle: "DATA AUDIT, CLEANING & DECISION-ORIENTED ANALYSIS",
+    year: "2026",
+    description: "End-to-end audit of an hourly building energy dataset, from data quality checks to benchmarked regression models and a documented decision log.",
+    fullDescription: "Audited a 500-row hourly building energy dataset before any modeling: detected 10% missing values in student count and 26 outliers (≈5%) in the target using the IQR method. Compared mean and median imputation and chose the median to preserve the distribution, capped outliers with winsorization instead of dropping rows, one-hot encoded day type, and ran Pearson correlation analysis. Benchmarked Linear and Huber Regression on MAE, RMSE, and R², recorded every analytical choice in a decision log, and concluded that the low R² (≈0.10) made the model an exploratory baseline rather than a basis for operational decisions.",
+    tech: ["Python", "pandas", "scikit-learn", "Data Quality Audit", "Regression", "Matplotlib"],
+    image: dataAuditImg,
+    link: notebookUrl("data-audit-decision-analysis.ipynb"),
+    metrics: [
+      { value: "10%", label: "MISSING DATA IMPUTED" },
+      { value: "2", label: "MODELS BENCHMARKED" }
+    ]
+  },
+  {
+    id: 14,
+    title: "Cell Cycle Simulation & Scenario Analysis",
+    subtitle: "COMPUTATIONAL MODELING & WHAT-IF COMPARISON",
+    year: "2026",
+    description: "Python simulation of cell-cycle phase durations and population growth, comparing a normal cycle against a checkpoint-delay scenario.",
+    fullDescription: "Built a Python model of the cell cycle (G1, S, G2, M) using parameters seeded from a student ID. Computed each phase's share of a 26-hour cycle, simulated population growth over a 72-hour observation window, and ran a what-if comparison against an M-phase checkpoint delay. The scenario showed the M-phase share nearly doubling (3.9% → 7.4%) and growth lagging by one hour per cycle, with results presented in comparison tables and charts.",
+    tech: ["Python", "pandas", "Matplotlib", "Simulation", "Scenario Analysis"],
+    image: cellCycleImg,
+    link: notebookUrl("cell-cycle-simulation.ipynb"),
+    metrics: [
+      { value: "4", label: "PHASES MODELED" },
+      { value: "2", label: "SCENARIOS COMPARED" }
     ]
   }
 ];

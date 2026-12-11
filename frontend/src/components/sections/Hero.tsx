@@ -92,8 +92,8 @@ export const Hero = () => {
             transition={{ delay: 0.5, duration: 0.8 }}
             className="mb-10 max-w-[720px] font-text text-[15px] leading-[1.7] font-medium text-on-dark-muted [text-shadow:0_2px_10px_rgba(0,0,0,0.7)] lg:text-lg"
           >
-            Data analyst and final-year Information Systems student at ITB. I work in SQL, Python and
-            statistics to turn raw data into findings a team can act on.
+            Information Systems &amp; Technology student at ITB specializing in AI Systems integration,
+            full SDLC software engineering, and STLC quality assurance.
           </motion.p>
 
           <motion.div

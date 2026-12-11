@@ -9,7 +9,7 @@ import { ActivityGallery } from './about/ActivityGallery';
 const STATS = [
   { label: 'CURRENT CGPA', value: '3.64 / 4.00', subtext: '128 Academic Credits' },
   { label: 'INSTITUTION', value: 'ITB', subtext: 'Class of 2027 (Expected)' },
-  { label: 'CORE FOCUS', value: 'Data & Analytics', subtext: 'SQL, Python & Statistical Analysis' },
+  { label: 'CORE FOCUS', value: 'AI & Engineering', subtext: 'AI Systems, SDLC & STLC Focus' },
   { label: 'LOCATION', value: 'Bandung, ID', subtext: 'Open to Remote & On-site' },
 ];
 

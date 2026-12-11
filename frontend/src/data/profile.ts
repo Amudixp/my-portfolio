@@ -11,7 +11,7 @@ export const profile: ProfileData = {
   github: "https://github.com/Amudixp",
   linkedin: "https://www.linkedin.com/in/amudipurba",
   gpa: "3.64 / 4.00 (128 credits)",
-  shortBio: "Final-year Information Systems and Technology undergraduate at Institut Teknologi Bandung with hands-on experience in SQL, Python, and descriptive and statistical analysis. Experienced in modeling relational databases, auditing data quality, and turning analysis into decision-ready findings, supported by industry experience translating business requirements between stakeholders and engineering teams.",
+  shortBio: "Final-year Information Systems & Technology student at Institut Teknologi Bandung with a focused interest in data and artificial intelligence. Possesses a well-rounded foundation built through academic coursework in technical domains and organizational experience that has sharpened collaboration, leadership, and accountability skills. Understands the full lifecycle of building a product from the ground up, from ideation to execution, and applies that systems thinking to approach data-driven problems in a structured way. Known as a fast learner who adapts quickly to new environments and tools, with a genuine curiosity to explore and understand how things work. Eager to contribute to a team where technical depth and interpersonal skills are equally valued.",
   // /assets/* is served as immutable (vercel.json); bump ?v= whenever the PDF is replaced.
   resume: "/assets/Amudi Purba_CV.pdf?v=2026-11-22"
 };
@@ -23,17 +23,17 @@ export const education: EducationData = {
   gpa: "3.64 / 4.00",
   credits: "128 credits",
   relevantCourseworks: [
-    "Data Analytics",
-    "Database Modelling",
-    "Probability and Statistics",
-    "Enterprise Architecture",
-    "Information Systems and Technology Engineering",
-    "Database Management",
     "Foundation of Artificial Intelligence",
     "Artificial Intelligence for Business",
     "Web and Mobile Application Development",
+    "Information Systems and Technology Engineering",
+    "Enterprise Architecture",
     "Enterprise Requirements Analysis",
-    "Enterprise Analysis"
+    "Enterprise Analysis",
+    "Database Modelling",
+    "Database Management",
+    "Probability and Statistics",
+    "Data Analytics"
   ],
   awards: [
     {
