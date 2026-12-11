@@ -5,6 +5,10 @@ import heroBg from '../../assets/images/hero-bg.webp';
 
 const EASE_OUT_EXPO = [0.16, 1, 0.3, 1] as const;
 
+// The page-colour fade over the hero is off so the photo parallax stays visible
+// while scrolling away. Set to true to bring the fade back.
+const SHOW_SCROLL_FADE = false;
+
 export const Hero = () => {
   const [isImageLoaded, setIsImageLoaded] = useState(false);
   const shouldReduceMotion = useReducedMotion();
@@ -13,6 +17,11 @@ export const Hero = () => {
   // From 0 to 450px of scroll the page colour fades in over the hero.
   const scrollOpacity = useTransform(scrollY, [0, 450], [0, 1]);
   const heroImageScale = useTransform(scrollY, [0, 500], [1, 1.1]);
+  // Parallax: the photo trails the page (a quarter of the scroll speed) and the
+  // copy drifts down and fades, so the hero reads as layers. Off for reduced motion.
+  const heroImageY = useTransform(scrollY, [0, 1000], [0, 250]);
+  const heroContentY = useTransform(scrollY, [0, 600], [0, 140]);
+  const heroContentOpacity = useTransform(scrollY, [0, 420], [1, 0]);
 
   return (
     <section id="hero" className="relative flex min-h-dvh w-full items-center justify-center overflow-hidden">
@@ -28,7 +37,7 @@ export const Hero = () => {
         decoding="async"
         onLoad={() => setIsImageLoaded(true)}
         className="pointer-events-none absolute inset-0 z-0 h-full w-full bg-[#0A0A0A] object-cover object-center opacity-85"
-        style={{ scale: heroImageScale }}
+        style={{ scale: heroImageScale, y: shouldReduceMotion ? 0 : heroImageY }}
       />
 
       {/* Loading placeholder: stays mounted and crossfades out to avoid a flash. */}
@@ -52,10 +61,15 @@ export const Hero = () => {
       {/* Gradient that keeps the copy readable over the photo. */}
       <div className="pointer-events-none absolute inset-0 z-10 bg-[linear-gradient(180deg,rgba(20,26,10,0.08)_0%,rgba(20,26,10,0.22)_45%,rgba(20,26,10,0.5)_75%,rgba(20,26,10,0.78)_100%)]" />
 
-      {/* Page colour fading in as the visitor scrolls away. */}
-      <motion.div className="pointer-events-none absolute inset-0 z-20 bg-page" style={{ opacity: scrollOpacity }} />
+      {/* Page colour fading in as the visitor scrolls away (off: see SHOW_SCROLL_FADE). */}
+      {SHOW_SCROLL_FADE && (
+        <motion.div className="pointer-events-none absolute inset-0 z-20 bg-page" style={{ opacity: scrollOpacity }} />
+      )}
 
-      <div className="relative z-30 flex w-full max-w-[1000px] items-center justify-center px-5 py-[50px] lg:px-10 lg:py-20">
+      <motion.div
+        style={shouldReduceMotion ? undefined : { y: heroContentY, opacity: heroContentOpacity }}
+        className="relative z-30 flex w-full max-w-[1000px] items-center justify-center px-5 py-[50px] lg:px-10 lg:py-20"
+      >
         {/* The h1 is the LCP element: only `y` animates, never opacity, so it paints at once. */}
         <motion.div
           initial={{ y: 30 }}
@@ -91,7 +105,7 @@ export const Hero = () => {
             <ViewProjectsButton />
           </motion.div>
         </motion.div>
-      </div>
+      </motion.div>
     </section>
   );
 };
