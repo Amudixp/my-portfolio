@@ -1,10 +1,4 @@
 @import "tailwindcss";
-@import "tw-animate-css";
-@plugin "daisyui";
-@import "@heroui/styles/utilities";
-@import "@heroui/styles/variants";
-@import "@heroui/styles/themes/shared/theme.css";
-@import "@heroui/styles/themes/default/variables.css" layer(theme);
 
 :root {
   /* Earthy green palette (single light theme, dark mode disabled) */
