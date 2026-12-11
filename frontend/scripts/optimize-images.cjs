@@ -23,7 +23,7 @@ const jobs = [
   ['api-integrated.webp', mainDir, 1000, 64],
   ['cross-platform.webp', mainDir, 900, 62],
   ['ui-ux.webp', mainDir, 600, 64],
-  ['Screenshot 2026-03-23 124619.webp', mainDir, 1000, 62],
+  ['database-design.webp', mainDir, 1000, 62],
   ['qr-linkedin.webp', mainDir, 600, 76],
   ['itb-asprak.webp', aboutDir, 488, 56],
   ['tec-recruitment.webp', aboutDir, 488, 56],
