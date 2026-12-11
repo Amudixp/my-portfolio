@@ -1,9 +1,11 @@
 import { ExternalLink } from 'lucide-react';
 import type { ProjectData } from '../../../types';
 
-/* 16:9 mask on a phone (ratio set by --project-media-ratio), a fixed 340px frame on desktop. */
+/* 16:9 mask on a phone (ratio set by --project-media-ratio) and a 16:9 frame on
+   desktop that follows the column width, so the screenshot is never cropped
+   when the column narrows. */
 const FRAME =
-  'relative flex w-full max-w-full aspect-[var(--project-media-ratio,16/9)] items-center justify-center overflow-hidden rounded-2xl border border-subtle bg-dark shadow-md will-change-transform lg:h-[340px] lg:aspect-video lg:shadow-2xl';
+  'relative flex w-full max-w-full aspect-[var(--project-media-ratio,16/9)] items-center justify-center overflow-hidden rounded-2xl border border-subtle bg-dark shadow-md will-change-transform lg:aspect-video lg:shadow-2xl';
 
 export const ProjectMedia = ({ project }: { project: ProjectData }) => {
   const image = (
