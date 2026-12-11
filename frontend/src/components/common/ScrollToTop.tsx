@@ -2,17 +2,20 @@ import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowUp } from 'lucide-react';
 import { scrollToTarget } from '../../lib/smoothScroll';
+import { getScroller, getScrollTop } from '../../lib/scroller';
 
 /**
  * Floating scroll-to-top button that appears after scrolling past 500px.
+ * Desktop only: on phones the tab bar's Home tab does the same.
  */
 export const ScrollToTop = () => {
   const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
-    const handleScroll = () => setIsVisible(window.scrollY > 500);
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
+    const scroller = getScroller();
+    const handleScroll = () => setIsVisible(getScrollTop(scroller) > 500);
+    scroller.addEventListener('scroll', handleScroll, { passive: true });
+    return () => scroller.removeEventListener('scroll', handleScroll);
   }, []);
 
   return (
@@ -26,7 +29,7 @@ export const ScrollToTop = () => {
           onClick={() => scrollToTarget(0)}
           aria-label="Scroll to top"
           data-ripple
-          className="fixed right-[30px] bottom-[30px] z-[9998] flex h-12 w-12 items-center justify-center overflow-hidden rounded-full border-none bg-accent text-white shadow-[0_4px_20px_rgba(59,82,23,0.3)] backdrop-blur-sm hover:shadow-[0_6px_28px_rgba(59,82,23,0.45)]"
+          className="fixed right-[30px] bottom-[30px] z-[9998] hidden lg:flex h-12 w-12 items-center justify-center overflow-hidden rounded-full border-none bg-accent text-white shadow-[0_4px_20px_rgba(59,82,23,0.3)] backdrop-blur-sm hover:shadow-[0_6px_28px_rgba(59,82,23,0.45)]"
           whileHover={{ scale: 1.1 }}
           whileTap={{ scale: 0.9 }}
         >

@@ -1,14 +1,16 @@
 import Lenis from 'lenis';
 import 'lenis/dist/lenis.css';
+import { getScroller } from './scroller';
 
 /**
  * Page-wide smooth scrolling with Lenis.
  *
- * Lenis drives the real window scroll position, so native `scroll` events,
- * framer-motion's useScroll and GSAP ScrollTrigger all keep working unchanged.
+ * Lenis drives the real scroll position of the page's scroller (the window,
+ * or #root on touch devices: see lib/scroller.ts), so native `scroll` events
+ * and GSAP ScrollTrigger keep working unchanged.
  * Under prefers-reduced-motion Lenis tracks the input 1:1 and jumps instantly
  * (its `respectReducedMotion` default). Anchor offsets come from the
- * `scroll-padding-top` on <html>, which Lenis reads.
+ * `scroll-padding-top` on the scroller, which Lenis reads.
  */
 
 let lenis: Lenis | null = null;
@@ -59,7 +61,11 @@ function onDocumentClick(event: MouseEvent) {
 export function initSmoothScroll() {
   if (lenis) return () => {};
 
+  const scroller = getScroller();
   lenis = new Lenis({
+    ...(scroller instanceof HTMLElement
+      ? { wrapper: scroller, content: scroller.firstElementChild as HTMLElement }
+      : {}),
     autoRaf: true,
     lerp: 0.1,
     // Nested scrollers (the Projects carousel, the activity modal) keep their

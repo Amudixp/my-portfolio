@@ -88,7 +88,9 @@ export const ExperienceCard = ({
         ease: EASE_OUT_EXPO,
       }}
     >
-      <div className={`flex items-start justify-between ${isTimeline ? 'gap-2.5' : 'gap-4'}`}>
+      {/* w-full: Safari does not stretch the children of a flex <button>, which
+          left the + chip right after short titles instead of at the edge. */}
+      <div className={`flex w-full items-start justify-between ${isTimeline ? 'gap-2.5' : 'gap-4'}`}>
         <div className={`flex min-w-0 flex-1 items-start ${isTimeline ? 'gap-2.5' : ''}`}>
           {showLogo && org ? (
             <div
@@ -149,7 +151,7 @@ export const ExperienceCard = ({
 
       <motion.div
         id={`experience-details-${exp.id}`}
-        className="overflow-hidden"
+        className="w-full overflow-hidden"
         initial={false}
         animate={{ height: isOpen ? 'auto' : 0, opacity: isOpen ? 1 : 0, marginTop: isOpen ? 4 : 0 }}
         transition={{ duration: prefersReduced ? 0 : 0.25, ease: EASE_OUT_EXPO }}
