@@ -192,6 +192,32 @@
   outline-offset: 3px;
 }
 
+/* Ripple spawned by lib/ripple.ts inside any [data-ripple] button. */
+.ripple {
+  position: absolute;
+  border-radius: 9999px;
+  pointer-events: none;
+  background: var(--ripple-color, rgba(255, 255, 255, 0.35));
+  transform: scale(0);
+  /* Ease-out cubic over 900ms: grows steadily instead of popping, and the
+     wash stays visible for most of the spread before it fades. */
+  animation: ripple 900ms cubic-bezier(0.33, 1, 0.68, 1) forwards;
+}
+
+@keyframes ripple {
+  0% {
+    transform: scale(0);
+    opacity: 1;
+  }
+  55% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

@@ -25,7 +25,8 @@ export const ScrollToTop = () => {
           transition={{ duration: 0.3, ease: 'easeOut' }}
           onClick={() => scrollToTarget(0)}
           aria-label="Scroll to top"
-          className="fixed right-[30px] bottom-[30px] z-[9998] flex h-12 w-12 items-center justify-center rounded-full border-none bg-accent text-white shadow-[0_4px_20px_rgba(59,82,23,0.3)] backdrop-blur-sm hover:shadow-[0_6px_28px_rgba(59,82,23,0.45)]"
+          data-ripple
+          className="fixed right-[30px] bottom-[30px] z-[9998] flex h-12 w-12 items-center justify-center overflow-hidden rounded-full border-none bg-accent text-white shadow-[0_4px_20px_rgba(59,82,23,0.3)] backdrop-blur-sm hover:shadow-[0_6px_28px_rgba(59,82,23,0.45)]"
           whileHover={{ scale: 1.1 }}
           whileTap={{ scale: 0.9 }}
         >

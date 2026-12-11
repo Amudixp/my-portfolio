@@ -6,6 +6,7 @@ import { ErrorBoundary } from './components/common/ErrorBoundary';
 import { ScrollToTop } from './components/common/ScrollToTop';
 import { Hero } from './components/sections/Hero';
 import { initSmoothScroll } from './lib/smoothScroll';
+import { initRipple } from './lib/ripple';
 
 const About = lazy(() => import('./components/sections/About').then(m => ({ default: m.About })));
 const Experience = lazy(() => import('./components/sections/Experience').then(m => ({ default: m.Experience })));
@@ -15,6 +16,7 @@ const Contact = lazy(() => import('./components/sections/Contact').then(m => ({ 
 
 function App() {
   useEffect(() => initSmoothScroll(), []);
+  useEffect(() => initRipple(), []);
 
   return (
     <div className="w-full max-w-full overflow-x-hidden bg-page font-text text-ink">

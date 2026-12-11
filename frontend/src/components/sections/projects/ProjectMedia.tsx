@@ -1,3 +1,5 @@
+import { useRef } from 'react';
+import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import { ExternalLink } from 'lucide-react';
 import type { ProjectData } from '../../../types';
 
@@ -8,8 +10,15 @@ const FRAME =
   'relative flex w-full max-w-full aspect-[var(--project-media-ratio,16/9)] items-center justify-center overflow-hidden rounded-2xl border border-subtle bg-dark shadow-md will-change-transform lg:aspect-video lg:shadow-2xl';
 
 export const ProjectMedia = ({ project }: { project: ProjectData }) => {
+  // Parallax: the screenshot drifts a few percent inside its frame while the
+  // frame crosses the viewport. Scaled up 7% so the edges never show.
+  const ref = useRef<HTMLDivElement>(null);
+  const reduceMotion = useReducedMotion();
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] });
+  const y = useTransform(scrollYProgress, [0, 1], ['-3%', '3%']);
+
   const image = (
-    <img
+    <motion.img
       src={project.image}
       alt={project.title}
       width={1280}
@@ -17,12 +26,12 @@ export const ProjectMedia = ({ project }: { project: ProjectData }) => {
       loading="lazy"
       decoding="async"
       className={`h-full w-full bg-dark object-cover transition-transform duration-500 ease-out ${project.link ? 'group-hover:scale-105' : ''}`}
-      style={{ objectPosition: project.objectPosition || 'center' }}
+      style={{ objectPosition: project.objectPosition || 'center', ...(reduceMotion ? {} : { y, scale: 1.07 }) }}
     />
   );
 
   return (
-    <div className="flex w-full min-w-0 items-center justify-center lg:h-full">
+    <div ref={ref} className="flex w-full min-w-0 items-center justify-center lg:h-full">
       {project.link ? (
         <a href={project.link} target="_blank" rel="noopener noreferrer" className={`group cursor-pointer ${FRAME}`}>
           {image}
