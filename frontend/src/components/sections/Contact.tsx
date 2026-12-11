@@ -56,7 +56,8 @@ export const Contact = () => {
                   {...(profile.resume ? { target: '_blank', rel: 'noreferrer' } : {})}
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
-                  className="inline-flex min-h-11 items-center gap-2 rounded-[50px] bg-[#1E1E1E] px-6 py-3 font-display text-xs font-medium tracking-[-0.02em] text-white no-underline transition-shadow duration-300 hover:shadow-[0_15px_40px_rgba(59,82,23,0.4)] md:px-8 md:py-3.5 md:text-[15px]"
+                  data-ripple
+                  className="relative inline-flex min-h-11 items-center gap-2 overflow-hidden rounded-[50px] bg-[#1E1E1E] px-6 py-3 font-display text-xs font-medium tracking-[-0.02em] text-white no-underline transition-shadow duration-300 hover:shadow-[0_15px_40px_rgba(59,82,23,0.4)] md:px-8 md:py-3.5 md:text-[15px]"
                 >
                   DOWNLOAD CV ↗
                 </motion.a>

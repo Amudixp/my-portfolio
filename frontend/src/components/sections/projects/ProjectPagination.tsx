@@ -3,7 +3,7 @@ import type { ProjectData } from '../../../types';
 
 const VISIBLE_DOTS = 5;
 const ARROW =
-  'flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-subtle bg-card text-ink transition-all duration-200 enabled:cursor-pointer enabled:hover:bg-accent enabled:hover:text-white disabled:cursor-not-allowed disabled:text-subtle disabled:opacity-35';
+  'relative flex h-11 w-11 overflow-hidden shrink-0 items-center justify-center rounded-full border border-subtle bg-card text-ink transition-all duration-200 enabled:cursor-pointer enabled:hover:bg-accent enabled:hover:text-white disabled:cursor-not-allowed disabled:text-subtle disabled:opacity-35';
 
 interface ProjectPaginationProps {
   projects: ProjectData[];
@@ -25,7 +25,7 @@ export const ProjectPagination = ({ projects, activeSlide, compact, onSelect }: 
 
   return (
     <div className="mt-3.5 flex flex-wrap items-center justify-center gap-x-4 gap-y-3.5 lg:mt-8">
-      <button type="button" onClick={() => onSelect(activeSlide - 1)} disabled={isFirst} aria-label="Previous project" className={ARROW}>
+      <button type="button" onClick={() => onSelect(activeSlide - 1)} disabled={isFirst} aria-label="Previous project" className={ARROW} data-ripple>
         <ChevronLeft size={20} />
       </button>
 
@@ -65,7 +65,7 @@ export const ProjectPagination = ({ projects, activeSlide, compact, onSelect }: 
         </span>
       </div>
 
-      <button type="button" onClick={() => onSelect(activeSlide + 1)} disabled={isLast} aria-label="Next project" className={ARROW}>
+      <button type="button" onClick={() => onSelect(activeSlide + 1)} disabled={isLast} aria-label="Next project" className={ARROW} data-ripple>
         <ChevronRight size={20} />
       </button>
     </div>
