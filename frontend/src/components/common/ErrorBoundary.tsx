@@ -35,62 +35,14 @@ export class ErrorBoundary extends Component<Props, State> {
       }
 
       return (
-        <div
-          style={{
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            justifyContent: 'center',
-            minHeight: '200px',
-            padding: '40px 20px',
-            textAlign: 'center',
-            backgroundColor: 'var(--surface-dark)',
-            borderRadius: '12px',
-            border: '1px solid rgba(255, 255, 255, 0.15)',
-            margin: '20px',
-          }}
-        >
-          <div
-            style={{
-              fontSize: '32px',
-              marginBottom: '16px',
-            }}
-          >
-            ⚠️
-          </div>
-          <h3
-            style={{
-              fontSize: '18px',
-              fontWeight: '500',
-              color: 'var(--accent-lime)',
-              fontFamily: 'Inter Tight, sans-serif', letterSpacing: '-0.02em',
-              margin: '0 0 8px 0',
-            }}
-          >
-            Something went wrong
-          </h3>
-          <p
-            style={{
-              fontSize: '14px',
-              color: 'var(--text-muted-on-dark)',
-              margin: '0 0 20px 0',
-            }}
-          >
-            This section failed to load. Please try refreshing the page.
-          </p>
+        <div className="m-5 flex min-h-[200px] flex-col items-center justify-center rounded-xl border border-white/15 bg-dark px-5 py-10 text-center">
+          <div aria-hidden="true" className="mb-4 text-[32px]">⚠️</div>
+          <h3 className="mb-2 font-display text-lg font-medium tracking-[-0.02em] text-lime">Something went wrong</h3>
+          <p className="mb-5 text-sm text-on-dark-muted">This section failed to load. Please try refreshing the page.</p>
           <button
+            type="button"
             onClick={() => window.location.reload()}
-            style={{
-              backgroundColor: 'var(--accent-lime)',
-              color: 'var(--surface-card)',
-              padding: '10px 24px',
-              borderRadius: '8px',
-              border: 'none',
-              fontWeight: '500',
-              fontSize: '14px',
-              cursor: 'pointer',
-              fontFamily: 'Inter, sans-serif',
-            }}
+            className="cursor-pointer rounded-lg border-none bg-lime px-6 py-2.5 font-text text-sm font-medium text-dark"
           >
             Refresh Page
           </button>
