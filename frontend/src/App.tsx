@@ -1,10 +1,11 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { Analytics } from '@vercel/analytics/react';
 import { Navbar } from './components/common/Navbar';
 import { Footer } from './components/common/Footer';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
 import { ScrollToTop } from './components/common/ScrollToTop';
 import { Hero } from './components/sections/Hero';
+import { initSmoothScroll } from './lib/smoothScroll';
 
 const About = lazy(() => import('./components/sections/About').then(m => ({ default: m.About })));
 const Experience = lazy(() => import('./components/sections/Experience').then(m => ({ default: m.Experience })));
@@ -13,6 +14,8 @@ const Education = lazy(() => import('./components/sections/Education').then(m =>
 const Contact = lazy(() => import('./components/sections/Contact').then(m => ({ default: m.Contact })));
 
 function App() {
+  useEffect(() => initSmoothScroll(), []);
+
   return (
     <div className="w-full max-w-full overflow-x-hidden bg-page font-text text-ink">
       {/* Skip to content: off screen until it receives keyboard focus. */}

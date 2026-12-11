@@ -2,6 +2,7 @@ import { useEffect, useId } from 'react';
 import { motion } from 'framer-motion';
 import { X } from 'lucide-react';
 import type { ActivityData } from '../../../types';
+import { getLenis } from '../../../lib/smoothScroll';
 import { activityImageSize } from './activityImages';
 
 interface ActivityModalProps {
@@ -13,6 +14,13 @@ interface ActivityModalProps {
 export const ActivityModal = ({ activity, onClose }: ActivityModalProps) => {
   const titleId = useId();
   const size = activityImageSize(activity.image);
+
+  // Freeze the page behind the modal while it is open.
+  useEffect(() => {
+    const lenis = getLenis();
+    lenis?.stop();
+    return () => lenis?.start();
+  }, []);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -28,6 +36,7 @@ export const ActivityModal = ({ activity, onClose }: ActivityModalProps) => {
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       onClick={onClose}
+      data-lenis-prevent
       className="fixed inset-0 z-[99999] flex items-center justify-center bg-[rgba(17,17,17,0.85)] p-4 backdrop-blur-[10px] lg:p-10"
     >
       <button
