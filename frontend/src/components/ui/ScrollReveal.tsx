@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useMemo } from 'react';
 import type { ReactNode, RefObject, CSSProperties } from 'react';
 import { gsap } from '../../lib/gsap';
-import { getScroller } from '../../lib/scroller';
 
 
 interface ScrollRevealProps {
@@ -68,7 +67,7 @@ const ScrollReveal: React.FC<ScrollRevealProps> = ({
     const el = containerRef.current;
     if (!el || reduceMotion) return;
 
-    const scroller = scrollContainerRef && scrollContainerRef.current ? scrollContainerRef.current : getScroller();
+    const scroller = scrollContainerRef && scrollContainerRef.current ? scrollContainerRef.current : window;
     const wordElements = el.querySelectorAll<HTMLElement>('.word');
 
     // One timeline, played once the first time the text comes into view. The

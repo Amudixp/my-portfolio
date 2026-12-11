@@ -95,24 +95,6 @@
     scroll-behavior: smooth;
   }
 
-  /* Touch devices: the page scrolls inside #root, not the window, so mobile
-     browsers keep their address and tab bars still (lib/scroller.ts). */
-  @media (hover: none) and (pointer: coarse) {
-    html,
-    body {
-      height: 100%;
-      overflow: hidden;
-    }
-
-    #root {
-      height: 100%;
-      overflow-x: hidden;
-      overflow-y: auto;
-      overscroll-behavior-y: contain;
-      scroll-padding-top: 16px;
-    }
-  }
-
   body {
     font-family: var(--font-body);
     background-color: var(--bg-page);
@@ -202,17 +184,6 @@
 .experience-card:focus-visible {
   outline: 2px solid var(--accent-lime);
   outline-offset: 3px;
-}
-
-/* Touch devices scroll inside #root (lib/scroller.ts). When Lenis is stopped
-   (the activity modal is open) its stylesheet sets overflow: clip, which would
-   turn #root back into a plain box and reset its scroll position to the top.
-   overflow: hidden also blocks scrolling but keeps the position. Unlayered,
-   like lenis.css, so it can override it. */
-@media (hover: none) and (pointer: coarse) {
-  #root.lenis.lenis-stopped {
-    overflow: hidden;
-  }
 }
 
 /* Frosted "liquid glass" surface for the floating mobile tab bar: a bright,
