@@ -19,7 +19,7 @@ function App() {
   useEffect(() => initRipple(), []);
 
   return (
-    <div className="w-full max-w-full overflow-x-hidden bg-page font-text text-ink">
+    <div className="w-full max-w-full overflow-x-hidden supports-[overflow:clip]:overflow-x-clip bg-page font-text text-ink">
       {/* Skip to content: off screen until it receives keyboard focus. */}
       <a
         href="#main-content"
@@ -30,7 +30,7 @@ function App() {
 
       <Navbar />
 
-      <main id="main-content" className="w-full overflow-x-hidden">
+      <main id="main-content" className="w-full overflow-x-hidden supports-[overflow:clip]:overflow-x-clip">
         <ErrorBoundary>
           <Hero />
         </ErrorBoundary>

@@ -26,7 +26,7 @@ export const ProjectMedia = ({ project }: { project: ProjectData }) => {
       height={720}
       loading="lazy"
       decoding="async"
-      className={`h-full w-full bg-dark object-cover transition-transform duration-500 ease-out ${project.link ? 'group-hover:scale-105' : ''}`}
+      className={`project-shot-parallax h-full w-full bg-dark object-cover transition-transform duration-500 ease-out ${project.link ? 'group-hover:scale-105' : ''}`}
       style={{ objectPosition: project.objectPosition || 'center', ...(parallax ? { y, scale: 1.07 } : {}) }}
     />
   );
