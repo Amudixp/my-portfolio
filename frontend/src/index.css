@@ -95,24 +95,6 @@
     scroll-behavior: smooth;
   }
 
-  /* Touch devices: the page scrolls inside #root, not the window, so mobile
-     browsers keep their address and tab bars still (lib/scroller.ts). */
-  @media (hover: none) and (pointer: coarse) {
-    html,
-    body {
-      height: 100%;
-      overflow: hidden;
-    }
-
-    #root {
-      height: 100%;
-      overflow-x: hidden;
-      overflow-y: auto;
-      overscroll-behavior-y: contain;
-      scroll-padding-top: 16px;
-    }
-  }
-
   body {
     font-family: var(--font-body);
     background-color: var(--bg-page);

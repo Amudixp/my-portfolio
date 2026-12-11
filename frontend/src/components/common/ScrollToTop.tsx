@@ -2,7 +2,6 @@ import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowUp } from 'lucide-react';
 import { scrollToTarget } from '../../lib/smoothScroll';
-import { getScroller, getScrollTop } from '../../lib/scroller';
 
 /**
  * Floating scroll-to-top button that appears after scrolling past 500px.
@@ -12,10 +11,9 @@ export const ScrollToTop = () => {
   const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
-    const scroller = getScroller();
-    const handleScroll = () => setIsVisible(getScrollTop(scroller) > 500);
-    scroller.addEventListener('scroll', handleScroll, { passive: true });
-    return () => scroller.removeEventListener('scroll', handleScroll);
+    const handleScroll = () => setIsVisible(window.scrollY > 500);
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
   return (
