@@ -1,5 +1,6 @@
 import { useRef } from 'react';
-import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
+import { motion, useScroll, useTransform } from 'framer-motion';
+import { useParallax } from '../../../hooks/useParallax';
 import { ExternalLink } from 'lucide-react';
 import type { ProjectData } from '../../../types';
 
@@ -13,7 +14,7 @@ export const ProjectMedia = ({ project }: { project: ProjectData }) => {
   // Parallax: the screenshot drifts a few percent inside its frame while the
   // frame crosses the viewport. Scaled up 7% so the edges never show.
   const ref = useRef<HTMLDivElement>(null);
-  const reduceMotion = useReducedMotion();
+  const parallax = useParallax();
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] });
   const y = useTransform(scrollYProgress, [0, 1], ['-3%', '3%']);
 
@@ -26,7 +27,7 @@ export const ProjectMedia = ({ project }: { project: ProjectData }) => {
       loading="lazy"
       decoding="async"
       className={`h-full w-full bg-dark object-cover transition-transform duration-500 ease-out ${project.link ? 'group-hover:scale-105' : ''}`}
-      style={{ objectPosition: project.objectPosition || 'center', ...(reduceMotion ? {} : { y, scale: 1.07 }) }}
+      style={{ objectPosition: project.objectPosition || 'center', ...(parallax ? { y, scale: 1.07 } : {}) }}
     />
   );
 

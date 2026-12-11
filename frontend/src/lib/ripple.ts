@@ -32,19 +32,27 @@ function hostFor(target: EventTarget | null): HTMLElement | null {
   return host;
 }
 
+// A mouse ripples on press. A finger only ripples once the tap turns into a
+// click, so touching a button to start scrolling does not flash one.
 function onPointerDown(event: PointerEvent) {
-  if (reducedMotion?.matches || event.button !== 0) return;
+  if (reducedMotion?.matches || event.button !== 0 || event.pointerType !== 'mouse') return;
   const host = hostFor(event.target);
   if (host) spawn(host, event.clientX, event.clientY);
 }
 
-// Keyboard activation (Enter/Space) fires a click with detail 0: ripple from the centre.
 function onClick(event: MouseEvent) {
-  if (reducedMotion?.matches || event.detail !== 0) return;
+  if (reducedMotion?.matches) return;
   const host = hostFor(event.target);
   if (!host) return;
-  const rect = host.getBoundingClientRect();
-  spawn(host, rect.left + rect.width / 2, rect.top + rect.height / 2);
+  // Keyboard activation (Enter/Space) fires a click with detail 0: ripple from the centre.
+  if (event.detail === 0) {
+    const rect = host.getBoundingClientRect();
+    spawn(host, rect.left + rect.width / 2, rect.top + rect.height / 2);
+    return;
+  }
+  // Touch and pen taps arrive here with pointerType set; mouse already rippled on press.
+  const pointerType = (event as PointerEvent).pointerType;
+  if (pointerType && pointerType !== 'mouse') spawn(host, event.clientX, event.clientY);
 }
 
 let started = false;
