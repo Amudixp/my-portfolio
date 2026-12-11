@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowUp } from 'lucide-react';
+import { scrollToTarget } from '../../lib/smoothScroll';
 
 /**
  * Floating scroll-to-top button that appears after scrolling past 500px.
@@ -22,7 +23,7 @@ export const ScrollToTop = () => {
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.5, y: 20 }}
           transition={{ duration: 0.3, ease: 'easeOut' }}
-          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+          onClick={() => scrollToTarget(0)}
           aria-label="Scroll to top"
           className="fixed right-[30px] bottom-[30px] z-[9998] flex h-12 w-12 items-center justify-center rounded-full border-none bg-accent text-white shadow-[0_4px_20px_rgba(59,82,23,0.3)] backdrop-blur-sm hover:shadow-[0_6px_28px_rgba(59,82,23,0.45)]"
           whileHover={{ scale: 1.1 }}

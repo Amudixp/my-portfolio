@@ -84,9 +84,15 @@
    border-box; an unlayered reset here would beat every spacing utility.) */
 @layer base {
   html {
-    scroll-behavior: smooth;
-    /* Keep anchored section headings clear of the fixed mobile navbar. */
+    /* Keep anchored section headings clear of the fixed mobile navbar.
+       Lenis reads this value too when it scrolls to an anchor. */
     scroll-padding-top: 84px;
+  }
+
+  /* Native smooth scrolling only as a fallback: when Lenis runs it adds the
+     .lenis class and drives every frame itself, and the two would fight. */
+  html:not(.lenis) {
+    scroll-behavior: smooth;
   }
 
   @media (min-width: 1024px) {
@@ -111,6 +117,13 @@
   *:focus-visible {
     outline: 2px solid var(--accent-green);
     outline-offset: 2px;
+  }
+
+  /* Sections receive focus after an in-page jump (skip link, navbar) so
+     keyboard users continue from there; a ring around a whole section is
+     noise, so none is drawn. */
+  [tabindex='-1']:focus {
+    outline: none;
   }
 }
 
