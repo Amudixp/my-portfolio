@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { motion, useScroll, useTransform, useReducedMotion } from 'framer-motion';
 import { ArrowUpRight } from 'lucide-react';
 import heroBg from '../../assets/images/hero-bg.webp';
+import { useParallax } from '../../hooks/useParallax';
 
 const EASE_OUT_EXPO = [0.16, 1, 0.3, 1] as const;
 
@@ -12,19 +13,20 @@ const SHOW_SCROLL_FADE = false;
 export const Hero = () => {
   const [isImageLoaded, setIsImageLoaded] = useState(false);
   const shouldReduceMotion = useReducedMotion();
+  const parallax = useParallax();
   const { scrollY } = useScroll();
 
   // From 0 to 450px of scroll the page colour fades in over the hero.
   const scrollOpacity = useTransform(scrollY, [0, 450], [0, 1]);
   const heroImageScale = useTransform(scrollY, [0, 500], [1, 1.1]);
   // Parallax: the photo trails the page (a quarter of the scroll speed) and the
-  // copy drifts down and fades, so the hero reads as layers. Off for reduced motion.
+  // copy drifts down and fades, so the hero reads as layers. Desktop only (useParallax).
   const heroImageY = useTransform(scrollY, [0, 1000], [0, 250]);
   const heroContentY = useTransform(scrollY, [0, 600], [0, 140]);
   const heroContentOpacity = useTransform(scrollY, [0, 420], [1, 0]);
 
   return (
-    <section id="hero" className="relative flex min-h-dvh w-full items-center justify-center overflow-hidden">
+    <section id="hero" className="relative flex min-h-svh w-full items-center justify-center overflow-hidden">
       {/* Background as a real <img> so it is an LCP candidate fetched at high priority. */}
       <motion.img
         src={heroBg}
@@ -37,7 +39,7 @@ export const Hero = () => {
         decoding="async"
         onLoad={() => setIsImageLoaded(true)}
         className="pointer-events-none absolute inset-0 z-0 h-full w-full bg-[#0A0A0A] object-cover object-center opacity-85"
-        style={{ scale: heroImageScale, y: shouldReduceMotion ? 0 : heroImageY }}
+        style={parallax ? { scale: heroImageScale, y: heroImageY } : undefined}
       />
 
       {/* Loading placeholder: stays mounted and crossfades out to avoid a flash. */}
@@ -67,7 +69,7 @@ export const Hero = () => {
       )}
 
       <motion.div
-        style={shouldReduceMotion ? undefined : { y: heroContentY, opacity: heroContentOpacity }}
+        style={parallax ? { y: heroContentY, opacity: heroContentOpacity } : undefined}
         className="relative z-30 flex w-full max-w-[1000px] items-center justify-center px-5 py-[50px] lg:px-10 lg:py-20"
       >
         {/* The h1 is the LCP element: only `y` animates, never opacity, so it paints at once. */}

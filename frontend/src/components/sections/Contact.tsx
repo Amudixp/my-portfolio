@@ -5,6 +5,7 @@ import { SectionHeader } from '../ui/SectionHeader';
 import { RevealHeading } from '../ui/RevealHeading';
 import { ProfileFlipCard } from './contact/ProfileFlipCard';
 import { SocialLinks } from './contact/SocialLinks';
+import { useParallax } from '../../hooks/useParallax';
 
 /** Faint code motif in the top-right corner (desktop only). */
 const CodeMotif = ({ y }: { y?: MotionValue<number> }) => (
@@ -25,6 +26,7 @@ const CodeMotif = ({ y }: { y?: MotionValue<number> }) => (
 
 export const Contact = () => {
   const shouldReduceMotion = useReducedMotion();
+  const parallax = useParallax();
   // Parallax: the background motif rises slower than the content.
   const sectionRef = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({ target: sectionRef, offset: ['start end', 'end start'] });
@@ -32,7 +34,7 @@ export const Contact = () => {
 
   return (
     <section id="contact" ref={sectionRef} className="relative flex items-center overflow-hidden bg-page px-4 py-[60px] md:px-10 md:py-[90px]">
-      <CodeMotif y={shouldReduceMotion ? undefined : motifY} />
+      <CodeMotif y={parallax ? motifY : undefined} />
 
       <div className="relative z-[1] mx-auto w-full max-w-[1300px]">
         <SectionHeader title="Get In Touch." className="mb-20" />
