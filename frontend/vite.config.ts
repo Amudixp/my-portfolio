@@ -53,6 +53,8 @@ function inlineCss(): Plugin {
 export default defineConfig({
   plugins: [react(), tailwindcss(), inlineCss()],
   build: {
-    sourcemap: true,
+    // No public source maps: they would ship the original .tsx sources and
+    // comments to every visitor.
+    sourcemap: false,
   },
 })
