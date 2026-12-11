@@ -38,7 +38,7 @@ func main() {
 			'Bandung, Indonesia',
 			'Undergraduate Student @ Information System & Technology',
 			'amudipurba12@gmail.com',
-			'+62-821-1557-5545',
+			'',
 			'https://github.com/Amudixp',
 			'https://www.linkedin.com/in/amudipurba',
 			'3.64 / 4.00 (128 credits)',
