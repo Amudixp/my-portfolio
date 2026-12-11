@@ -28,8 +28,9 @@ const PILL = 'max-w-full rounded-[20px] border border-subtle bg-pill px-3.5 py-1
 
 interface ProjectTextProps {
   project: ProjectData;
-  /** Below the desktop breakpoint every zone gets a fixed height, so the image
-   *  of every slide starts at the same y and the carousel never jumps. */
+  /** Below the desktop breakpoint the title, description and metrics are
+   *  clamped to fixed heights so the slides stay close in height; the tags
+   *  and the Show more button only take the room they need. */
   compact: boolean;
   expanded: boolean;
   onToggleExpand: () => void;
@@ -72,25 +73,26 @@ export const ProjectText = ({ project, compact, expanded, onToggleExpand }: Proj
         >
           {descText}
         </p>
-        {compact ? (
+        {/* Only rendered when the text is actually clamped, so a short
+            description leaves no empty gap above the tags. The negative
+            margin keeps the 44px tap target without adding visual space. */}
+        {compact && (descOverflows || expanded) ? (
           <button
             type="button"
             onClick={onToggleExpand}
             aria-expanded={expanded}
             aria-controls={descId}
-            className={`mt-1 inline-flex min-h-11 cursor-pointer items-center border-none bg-transparent py-2.5 font-text text-[13px] font-medium tracking-[0.2px] text-accent ${
-              descOverflows || expanded ? 'visible' : 'invisible'
-            }`}
+            className="-my-2 inline-flex min-h-11 cursor-pointer items-center border-none bg-transparent font-text text-[13px] font-medium tracking-[0.2px] text-accent"
           >
             {expanded ? 'Show less' : 'Show more'}
           </button>
         ) : null}
       </div>
 
-      {/* Compact: exactly two rows of tags (2 x 26.4px + 8px gap), the rest hidden behind "+more". */}
+      {/* Compact: at most two rows of tags (2 x 26.4px + 8px gap), the rest hidden behind "+more". */}
       <div
         ref={tagsRef}
-        className={`mt-1 flex min-w-0 flex-wrap gap-2 ${compact ? 'h-[60.8px] content-start overflow-hidden' : ''}`}
+        className={`flex min-w-0 flex-wrap gap-2 ${compact ? 'max-h-[60.8px] content-start overflow-hidden' : 'mt-1'}`}
       >
         {project.tech.map((tech) => (
           <span key={tech} className={`${PILL} text-ink ${compact ? 'h-fit leading-[1.2]' : ''}`}>
@@ -106,7 +108,7 @@ export const ProjectText = ({ project, compact, expanded, onToggleExpand }: Proj
 
       <div
         className={`flex min-w-0 border-t border-subtle pt-4 ${
-          compact ? 'mt-1 h-[calc(16px+3.1em)] flex-nowrap gap-5 overflow-hidden' : 'mt-3 flex-wrap gap-8'
+          compact ? 'h-[calc(16px+3.1em)] flex-nowrap gap-5 overflow-hidden' : 'mt-3 flex-wrap gap-8'
         }`}
       >
         {project.metrics.map((metric) => (
