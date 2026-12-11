@@ -1,9 +1,9 @@
 # Amudi Purba Portfolio
 
-> Personal portfolio and curriculum vitae of Amudi Purba, an Information Systems and Technology student at Institut Teknologi Bandung (ITB) specializing in AI Systems, SDLC, STLC, Quality Assurance, and enterprise tech solutions.
+> Personal portfolio and curriculum vitae of Amudi Purba, a final-year Information Systems and Technology student at Institut Teknologi Bandung (ITB) focused on data analysis with SQL, Python, and statistics.
 
 ## Overview
-Amudi Purba is an ITB undergraduate student with practical experience in Software Testing (QA), AI/ML system development, full-stack web applications, and technology leadership.
+Amudi Purba is an ITB undergraduate who models relational databases, audits data quality, and runs statistical analysis to produce decision-ready findings, with industry experience in Quality Assurance and business requirements.
 
 ## Sections & Resources
 - [About & Background](https://amudipurba.com/#about): Philosophy, activities, and campus leadership roles.
@@ -14,4 +14,4 @@ Amudi Purba is an ITB undergraduate student with practical experience in Softwar
 
 ## Optional Resources
 - [Full Curriculum Vitae (PDF)](https://amudipurba.com/assets/Amudi%20Purba_CV.pdf): Downloadable CV.
-- [GitHub Profile](https://github.com/amudipurba): Open source code and repositories.
+- [GitHub Profile](https://github.com/Amudixp): Open source code and repositories.

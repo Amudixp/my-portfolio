@@ -69,7 +69,7 @@ export const Hero = () => {
             transition={{ duration: 0.8, ease: EASE_OUT_EXPO }}
             className="mb-6 font-display text-[clamp(32px,8vw,44px)] leading-[1.05] font-medium tracking-[-0.02em] text-on-dark [text-shadow:0_4px_20px_rgba(28,42,7,0.6)] lg:text-[64px]"
           >
-            Hi! i am Amudi Purba
+            Hi, I&apos;m Amudi Purba.
           </motion.h1>
 
           <motion.p
@@ -78,8 +78,8 @@ export const Hero = () => {
             transition={{ delay: 0.5, duration: 0.8 }}
             className="mb-10 max-w-[720px] font-text text-[15px] leading-[1.7] font-medium text-on-dark-muted [text-shadow:0_2px_10px_rgba(0,0,0,0.7)] lg:text-lg"
           >
-            Final-year Information Systems &amp; Technology student at ITB focused on SQL, Python, and
-            statistical analysis, turning data into decision-ready findings.
+            Data analyst and final-year Information Systems student at ITB. I work in SQL, Python and
+            statistics to turn raw data into findings a team can act on.
           </motion.p>
 
           <motion.div
