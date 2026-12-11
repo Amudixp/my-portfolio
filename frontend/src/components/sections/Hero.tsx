@@ -113,6 +113,9 @@ export const Hero = () => {
 /* Two boxes that swap shapes on hover or keyboard focus: the pill shrinks into a
    lime arrow square while the arrow circle grows into a text rectangle. Pure CSS
    via `group`, so no re-render runs on hover. */
+// Radius is exactly half the 52px height: a larger value (50px, rounded-full)
+// would animate through radii that still render fully round, so the corners
+// would only start squaring off late in the hover.
 const MORPH = 'transition-all duration-[350ms] ease-out-expo will-change-[width,border-radius,background-color,box-shadow]';
 const FADE = 'absolute transition-[opacity,transform] duration-[250ms] ease-out';
 const LABEL = 'font-display text-[15px] font-medium tracking-[0.2px] whitespace-nowrap text-ink';
@@ -124,7 +127,7 @@ const ViewProjectsButton = () => (
   >
     <span
       data-ripple
-      className={`relative flex h-[52px] w-[170px] [--ripple-color:rgba(28,42,7,0.22)] shrink-0 items-center justify-center overflow-hidden rounded-[50px] bg-page-light shadow-[0_4px_20px_rgba(10,10,10,0.35)] ${MORPH} group-hover:w-[52px] group-hover:rounded-none group-hover:bg-lime group-hover:shadow-[0_10px_25px_rgba(226,250,106,0.3)] group-focus-visible:w-[52px] group-focus-visible:rounded-none group-focus-visible:bg-lime`}
+      className={`relative flex h-[52px] w-[170px] [--ripple-color:rgba(28,42,7,0.22)] shrink-0 items-center justify-center overflow-hidden rounded-[26px] bg-page-light shadow-[0_4px_20px_rgba(10,10,10,0.35)] ${MORPH} group-hover:w-[52px] group-hover:rounded-none group-hover:bg-lime group-hover:shadow-[0_10px_25px_rgba(226,250,106,0.3)] group-focus-visible:w-[52px] group-focus-visible:rounded-none group-focus-visible:bg-lime`}
     >
       <span className={`${FADE} ${LABEL} group-hover:scale-[0.85] group-hover:opacity-0 group-focus-visible:opacity-0`}>
         View Projects
@@ -137,7 +140,7 @@ const ViewProjectsButton = () => (
     <span
       aria-hidden="true"
       data-ripple
-      className={`relative flex h-[52px] w-[52px] [--ripple-color:rgba(28,42,7,0.22)] shrink-0 items-center justify-center overflow-hidden rounded-full bg-accent shadow-[0_4px_15px_rgba(10,10,10,0.35)] ${MORPH} group-hover:w-[170px] group-hover:rounded-none group-hover:bg-page-light group-hover:shadow-[0_10px_25px_rgba(10,10,10,0.3)] group-focus-visible:w-[170px] group-focus-visible:rounded-none group-focus-visible:bg-page-light`}
+      className={`relative flex h-[52px] w-[52px] [--ripple-color:rgba(28,42,7,0.22)] shrink-0 items-center justify-center overflow-hidden rounded-[26px] bg-accent shadow-[0_4px_15px_rgba(10,10,10,0.35)] ${MORPH} group-hover:w-[170px] group-hover:rounded-none group-hover:bg-page-light group-hover:shadow-[0_10px_25px_rgba(10,10,10,0.3)] group-focus-visible:w-[170px] group-focus-visible:rounded-none group-focus-visible:bg-page-light`}
     >
       <span className={`${FADE} flex text-lime group-hover:scale-[0.6] group-hover:opacity-0 group-focus-visible:opacity-0`}>
         <ArrowUpRight size={24} strokeWidth={2.5} />
