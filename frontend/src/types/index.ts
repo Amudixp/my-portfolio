@@ -13,6 +13,16 @@ export interface ProfileData {
   resume?: string;
 }
 
+export interface ActivityData {
+  id: number;
+  category: string;
+  tag: string;
+  title: string;
+  description: string;
+  image: string;
+  date: string;
+}
+
 export interface SkillCategory {
   category: string;
   items: string[];
