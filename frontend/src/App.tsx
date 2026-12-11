@@ -5,8 +5,6 @@ import { Footer } from './components/common/Footer';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
 import { ScrollToTop } from './components/common/ScrollToTop';
 import { Hero } from './components/sections/Hero';
-import { useMediaQuery } from './hooks/useMediaQuery';
-import { ThemeProvider } from './context/ThemeContext';
 
 const About = lazy(() => import('./components/sections/About').then(m => ({ default: m.About })));
 const Experience = lazy(() => import('./components/sections/Experience').then(m => ({ default: m.Experience })));
@@ -14,57 +12,25 @@ const Projects = lazy(() => import('./components/sections/Projects').then(m => (
 const Education = lazy(() => import('./components/sections/Education').then(m => ({ default: m.Education })));
 const Contact = lazy(() => import('./components/sections/Contact').then(m => ({ default: m.Contact })));
 
-function MainAppContent() {
-  const isDesktop = useMediaQuery('(min-width: 1024px)');
-
+function App() {
   return (
-    <div style={{ 
-      backgroundColor: 'var(--bg-page)', 
-      color: 'var(--text-primary)', 
-      fontFamily: 'var(--font-body)', 
-      overflowX: 'hidden', 
-      width: '100%', 
-      maxWidth: '100%',
-      transition: 'background-color 0.3s ease'
-    }}>
-      {/* Skip to Content — Accessibility */}
+    <div className="w-full max-w-full overflow-x-hidden bg-page font-text text-ink">
+      {/* Skip to content: off screen until it receives keyboard focus. */}
       <a
         href="#main-content"
-        style={{
-          position: 'absolute',
-          top: '-100px',
-          left: '16px',
-          zIndex: 99999,
-          backgroundColor: 'var(--accent-green)',
-          color: '#FFFFFF',
-          padding: '12px 24px',
-          borderRadius: '0 0 8px 8px',
-          fontWeight: '500',
-          fontSize: '14px',
-          textDecoration: 'none',
-          transition: 'top 0.3s ease',
-        }}
-        onFocus={(e) => { (e.currentTarget as HTMLAnchorElement).style.top = '0'; }}
-        onBlur={(e) => { (e.currentTarget as HTMLAnchorElement).style.top = '-100px'; }}
+        className="absolute -top-[100px] left-4 z-[99999] rounded-b-lg bg-accent px-6 py-3 text-sm font-medium text-white no-underline transition-[top] duration-300 focus:top-0"
       >
         Skip to Content
       </a>
 
       <Navbar />
 
-      <main 
-        id="main-content" 
-        style={{ 
-          paddingLeft: '0px', 
-          paddingTop: isDesktop ? '0px' : '69px', 
-          overflowX: 'hidden', 
-          width: '100%', 
-          boxSizing: 'border-box'
-        }}>
+      {/* The mobile navbar is fixed at 69px tall; desktop uses a floating sidebar. */}
+      <main id="main-content" className="w-full overflow-x-hidden pt-[69px] lg:pt-0">
         <ErrorBoundary>
           <Hero />
         </ErrorBoundary>
-        <Suspense fallback={<div style={{ minHeight: '70vh' }} aria-hidden="true" />}>
+        <Suspense fallback={<div className="min-h-[70vh]" aria-hidden="true" />}>
           <ErrorBoundary>
             <About />
           </ErrorBoundary>
@@ -84,16 +50,8 @@ function MainAppContent() {
         </Suspense>
       </main>
       <ScrollToTop />
-    </div>
-  );
-}
-
-function App() {
-  return (
-    <ThemeProvider>
-      <MainAppContent />
       <Analytics />
-    </ThemeProvider>
+    </div>
   );
 }
 

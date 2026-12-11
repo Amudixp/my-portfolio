@@ -2,7 +2,7 @@ import apiIntegratedImg from '../assets/images/api-integrated.webp';
 import oopJavaImg from '../assets/images/oop-java.webp';
 import crossPlatformImg from '../assets/images/cross-platform.webp';
 import uiUxImg from '../assets/images/ui-ux.webp';
-import databaseImg from '../assets/images/Screenshot 2026-03-23 124619.webp';
+import databaseImg from '../assets/images/database-design.webp';
 import kjppDashboardImg from '../assets/images/kjpp-dashboard.webp';
 import cvScreeningImg from '../assets/images/cv-screening.webp';
 import enterpriseArchImg from '../assets/images/enterprise-architecture.webp';

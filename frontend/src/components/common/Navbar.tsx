@@ -1,25 +1,21 @@
 import { useEffect, useState } from 'react';
-import { useMediaQuery } from '../../hooks/useMediaQuery';
-import { useTheme } from '../../context/ThemeContext';
 import sidebarProfile from '../../assets/images/sidebar-profile.webp';
 
 const navLinks = [
   { name: 'About', href: '#about' },
   { name: 'Experience', href: '#experience' },
   { name: 'Projects', href: '#projects' },
-  { name: 'Certifications', href: '#education' },
+  { name: 'Education', href: '#education' },
   { name: 'Contact', href: '#contact' },
 ];
 
-export const Navbar = () => {
-  const [isOpen, setIsOpen] = useState(false);
+const SECTION_IDS = ['hero', 'about', 'experience', 'projects', 'education', 'contact'];
+
+/** Tracks which section sits in the middle band of the viewport. */
+function useActiveSection() {
   const [activeSection, setActiveSection] = useState('#hero');
-  const isDesktop = useMediaQuery('(min-width: 1024px)');
-  const { theme } = useTheme();
-  const isLight = theme === 'light';
 
   useEffect(() => {
-    const sectionIds = ['hero', 'about', 'experience', 'projects', 'education', 'contact'];
     const visible = new Set<string>();
     const observed = new WeakSet<Element>();
 
@@ -27,21 +23,18 @@ export const Navbar = () => {
       (entries) => {
         entries.forEach((entry) => {
           const id = (entry.target as HTMLElement).id;
-          if (entry.isIntersecting) {
-            visible.add(id);
-          } else {
-            visible.delete(id);
-          }
+          if (entry.isIntersecting) visible.add(id);
+          else visible.delete(id);
         });
-
-        const current = sectionIds.find((id) => visible.has(id));
+        const current = SECTION_IDS.find((id) => visible.has(id));
         if (current) setActiveSection(`#${current}`);
       },
       { rootMargin: '-40% 0px -50% 0px', threshold: 0 }
     );
 
+    // Sections are lazy-loaded, so keep observing new ones as they mount.
     const observeSections = () => {
-      sectionIds.forEach((id) => {
+      SECTION_IDS.forEach((id) => {
         const element = document.getElementById(id);
         if (element && !observed.has(element)) {
           observed.add(element);
@@ -49,10 +42,9 @@ export const Navbar = () => {
         }
       });
     };
-
     observeSections();
 
-    const mutationObserver = new MutationObserver(() => observeSections());
+    const mutationObserver = new MutationObserver(observeSections);
     mutationObserver.observe(document.body, { childList: true, subtree: true });
 
     return () => {
@@ -61,186 +53,94 @@ export const Navbar = () => {
     };
   }, []);
 
+  return activeSection;
+}
+
+export const Navbar = () => {
+  const [isOpen, setIsOpen] = useState(false);
+  const activeSection = useActiveSection();
   const showSidebar = activeSection !== '#hero';
 
-  const isActiveLink = (href: string) => activeSection === href;
-
-  if (isDesktop) {
-    return (
-      <>
-        {/* Text-Only Vertical Section Navigation (Hidden on Hero, Appears on Scroll) */}
-        <nav
-          aria-label="Section navigation"
-          style={{
-            position: 'fixed',
-            top: '50%',
-            left: '28px',
-            transform: showSidebar ? 'translateY(-50%) translateX(0)' : 'translateY(-50%) translateX(-24px)',
-            opacity: showSidebar ? 1 : 0,
-            visibility: showSidebar ? 'visible' : 'hidden',
-            pointerEvents: 'none',
-            zIndex: 100,
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'flex-start',
-            gap: '16px',
-            background: 'transparent',
-            backgroundColor: 'transparent',
-            border: 'none',
-            boxShadow: 'none',
-            backdropFilter: 'none',
-            WebkitBackdropFilter: 'none',
-            padding: 0,
-            margin: 0,
-            transition: 'opacity 300ms cubic-bezier(0.16, 1, 0.3, 1), transform 300ms cubic-bezier(0.16, 1, 0.3, 1), visibility 300ms ease'
-          }}
-        >
-          {navLinks.map((link) => {
-            const active = isActiveLink(link.href);
-
-            return (
-              <a
-                key={link.name}
-                href={link.href}
-                aria-label={link.name}
-                aria-current={active ? 'location' : undefined}
-                className={`sidebar-nav-link ${active ? 'sidebar-nav-link--active' : 'sidebar-nav-link--inactive'}`}
-                style={{
-                  position: 'relative',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  fontSize: '20px',
-                  textDecoration: 'none',
-                  padding: '4px 0',
-                  paddingLeft: '14px',
-                  cursor: showSidebar ? 'pointer' : 'default',
-                  pointerEvents: showSidebar ? 'auto' : 'none',
-                  whiteSpace: 'nowrap'
-                }}
-              >
-                {link.name}
-              </a>
-            );
-          })}
-        </nav>
-      </>
-    );
-  }
-
-  // Mobile Top Navbar & Drawer
   return (
     <>
+      {/* Desktop: text-only section list, hidden on the hero, slides in on scroll. */}
       <nav
-      aria-label="Mobile navigation"
-      style={{
-        position: 'fixed',
-        width: '100%',
-        top: 0,
-        left: 0,
-        zIndex: 9999,
-        backgroundColor: isLight ? 'var(--surface-glass-light)' : 'var(--surface-glass-light)',
-        backdropFilter: 'blur(12px)',
-        WebkitBackdropFilter: 'blur(12px)',
-        borderBottom: '1px solid var(--border-subtle)',
-        padding: '12px 18px',
-        boxSizing: 'border-box',
-        transition: 'background-color 0.3s ease, border-color 0.3s ease'
-      }}
-    >
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <a href="#hero" aria-label="Back to top" style={{ display: 'flex', alignItems: 'center', textDecoration: 'none' }}>
-          <img
-            src={sidebarProfile}
-            alt="Amudi Purba"
-            width={128}
-            height={128}
-            loading="eager"
-            decoding="async"
-            style={{ width: '36px', height: '36px', borderRadius: '8px', border: '1px solid var(--border-subtle)', objectFit: 'cover', objectPosition: '50% 38%' }}
-          />
-        </a>
+        aria-label="Section navigation"
+        className={`pointer-events-none fixed top-1/2 left-7 z-[100] hidden -translate-y-1/2 flex-col items-start gap-4 transition-[opacity,transform,visibility] duration-300 ease-out-expo lg:flex ${
+          showSidebar ? 'visible translate-x-0 opacity-100' : 'invisible -translate-x-6 opacity-0'
+        }`}
+      >
+        {navLinks.map((link) => {
+          const active = activeSection === link.href;
+          return (
+            <a
+              key={link.name}
+              href={link.href}
+              aria-current={active ? 'location' : undefined}
+              className={`sidebar-nav-link relative inline-flex items-center py-1 pl-3.5 text-xl whitespace-nowrap no-underline ${
+                active ? 'sidebar-nav-link--active' : 'sidebar-nav-link--inactive'
+              } ${showSidebar ? 'pointer-events-auto' : 'pointer-events-none'}`}
+            >
+              {link.name}
+            </a>
+          );
+        })}
+      </nav>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+      {/* Mobile: fixed top bar with a drawer. */}
+      <nav
+        aria-label="Mobile navigation"
+        className="fixed top-0 left-0 z-[9999] w-full border-b border-subtle bg-glass-light px-[18px] py-3 backdrop-blur-md lg:hidden"
+      >
+        <div className="flex items-center justify-between">
+          <a href="#hero" aria-label="Back to top" className="flex items-center no-underline">
+            <img
+              src={sidebarProfile}
+              alt="Amudi Purba"
+              width={128}
+              height={128}
+              loading="eager"
+              decoding="async"
+              className="h-9 w-9 rounded-lg border border-subtle object-cover object-[50%_38%]"
+            />
+          </a>
 
-          {/* Mobile Hamburger Menu Toggle (min 44x44px touch target) */}
+          {/* Hamburger toggle, 44x44px touch target. */}
           <button
             type="button"
             onClick={() => setIsOpen((open) => !open)}
             aria-label={isOpen ? 'Close menu' : 'Open menu'}
             aria-expanded={isOpen}
-            style={{
-              width: '44px',
-              height: '44px',
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              justifyContent: 'center',
-              background: 'none',
-              border: 'none',
-              cursor: 'pointer',
-              padding: 0
-            }}
+            className="flex h-11 w-11 flex-col items-center justify-center border-none bg-transparent p-0"
           >
-            <div style={{ width: '22px', height: '2px', backgroundColor: 'var(--accent-green)', transition: 'all 0.3s', transform: isOpen ? 'rotate(45deg) translateY(7px)' : 'none' }} />
-            <div style={{ width: '22px', height: '2px', backgroundColor: 'var(--accent-green)', opacity: isOpen ? 0 : 1, margin: '5px 0', transition: 'all 0.3s' }} />
-            <div style={{ width: '22px', height: '2px', backgroundColor: 'var(--accent-green)', transition: 'all 0.3s', transform: isOpen ? 'rotate(-45deg) translateY(-7px)' : 'none' }} />
+            <span className={`block h-0.5 w-[22px] bg-accent transition-all duration-300 ${isOpen ? 'translate-y-[7px] rotate-45' : ''}`} />
+            <span className={`my-[5px] block h-0.5 w-[22px] bg-accent transition-all duration-300 ${isOpen ? 'opacity-0' : 'opacity-100'}`} />
+            <span className={`block h-0.5 w-[22px] bg-accent transition-all duration-300 ${isOpen ? '-translate-y-[7px] -rotate-45' : ''}`} />
           </button>
         </div>
-      </div>
 
-      {isOpen && (
-        <div style={{
-          backgroundColor: isLight ? 'var(--bg-page-light)' : 'var(--bg-page-light)',
-          borderTop: '1px solid var(--border-subtle)',
-          padding: '16px 8px',
-          display: 'flex',
-          flexDirection: 'column',
-          gap: '4px',
-          marginTop: '12px'
-        }}>
-          {navLinks.map((link) => {
-            const active = isActiveLink(link.href);
-            return (
-              <a
-                key={link.name}
-                href={link.href}
-                onClick={() => setIsOpen(false)}
-                style={{
-                  position: 'relative',
-                  display: 'flex',
-                  alignItems: 'center',
-                  minHeight: '44px',
-                  color: isLight ? 'var(--text-primary)' : 'var(--text-primary)',
-                  opacity: active ? 1 : 0.55,
-                  textDecoration: 'none',
-                  fontSize: '19px',
-                  fontFamily: 'Inter, sans-serif',
-                  fontWeight: active ? 600 : 500,
-                  padding: '6px 12px',
-                  paddingLeft: active ? '16px' : '12px',
-                  transition: 'all 200ms ease'
-                }}
-              >
-                {active && (
-                  <span
-                    aria-hidden="true"
-                    style={{
-                      position: 'absolute',
-                      left: '0',
-                      width: '3px',
-                      height: '18px',
-                      borderRadius: '2px',
-                      backgroundColor: 'var(--accent-green)'
-                    }}
-                  />
-                )}
-                {link.name}
-              </a>
-            );
-          })}
-        </div>
-      )}
-    </nav>
+        {isOpen && (
+          <div className="mt-3 flex flex-col gap-1 border-t border-subtle bg-page-light px-2 py-4">
+            {navLinks.map((link) => {
+              const active = activeSection === link.href;
+              return (
+                <a
+                  key={link.name}
+                  href={link.href}
+                  onClick={() => setIsOpen(false)}
+                  aria-current={active ? 'location' : undefined}
+                  className={`relative flex min-h-11 items-center py-1.5 pr-3 font-text text-[19px] text-ink no-underline transition-all duration-200 ${
+                    active ? 'pl-4 font-semibold opacity-100' : 'pl-3 font-medium opacity-55'
+                  }`}
+                >
+                  {active && <span aria-hidden="true" className="absolute left-0 h-[18px] w-[3px] rounded-[2px] bg-accent" />}
+                  {link.name}
+                </a>
+              );
+            })}
+          </div>
+        )}
+      </nav>
     </>
   );
 };

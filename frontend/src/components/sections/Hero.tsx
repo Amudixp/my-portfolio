@@ -1,33 +1,22 @@
 import { useState } from 'react';
 import { motion, useScroll, useTransform, useReducedMotion } from 'framer-motion';
 import { ArrowUpRight } from 'lucide-react';
-import { useMediaQuery } from '../../hooks/useMediaQuery';
 import heroBg from '../../assets/images/hero-bg.webp';
 
+const EASE_OUT_EXPO = [0.16, 1, 0.3, 1] as const;
+
 export const Hero = () => {
-  const isSmallScreen = useMediaQuery('(max-width: 1023px)');
   const [isImageLoaded, setIsImageLoaded] = useState(false);
   const shouldReduceMotion = useReducedMotion();
   const { scrollY } = useScroll();
 
-  // As user scrolls from top (0px) to 450px, the black overlay smoothly fades in from 0 to 1
+  // From 0 to 450px of scroll the page colour fades in over the hero.
   const scrollOpacity = useTransform(scrollY, [0, 450], [0, 1]);
   const heroImageScale = useTransform(scrollY, [0, 500], [1, 1.1]);
 
   return (
-    <section id="hero" style={{
-      minHeight: '100dvh',
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      padding: '0',
-      overflow: 'hidden',
-      position: 'relative',
-      width: '100%'
-    }}>
-
-      {/* LAYER 0: Hero background rendered as a real <img> so it is painted
-          immediately as an LCP candidate and fetched at high priority. */}
+    <section id="hero" className="relative flex min-h-dvh w-full items-center justify-center overflow-hidden">
+      {/* Background as a real <img> so it is an LCP candidate fetched at high priority. */}
       <motion.img
         src={heroBg}
         alt=""
@@ -38,24 +27,14 @@ export const Hero = () => {
         fetchPriority="high"
         decoding="async"
         onLoad={() => setIsImageLoaded(true)}
-        style={{
-          position: 'absolute',
-          inset: 0,
-          width: '100%',
-          height: '100%',
-          objectFit: 'cover',
-          objectPosition: 'center',
-          backgroundColor: '#0A0A0A',
-          pointerEvents: 'none',
-          zIndex: 0,
-          opacity: 0.85,
-          scale: heroImageScale
-        }}
+        className="pointer-events-none absolute inset-0 z-0 h-full w-full bg-[#0A0A0A] object-cover object-center opacity-85"
+        style={{ scale: heroImageScale }}
       />
 
-      {/* Loading placeholder — stays mounted and crossfades out to avoid a flash */}
+      {/* Loading placeholder: stays mounted and crossfades out to avoid a flash. */}
       <motion.div
         aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-0 bg-dark"
         animate={
           isImageLoaded
             ? { opacity: 0 }
@@ -68,238 +47,88 @@ export const Hero = () => {
             ? { duration: 0.5, ease: 'easeOut' }
             : { duration: 1.5, repeat: shouldReduceMotion ? 0 : Infinity, ease: 'easeInOut' }
         }
-        style={{
-          position: 'absolute',
-          inset: 0,
-          zIndex: 0,
-          backgroundColor: 'var(--surface-dark)',
-          pointerEvents: 'none',
-        }}
       />
 
-      {/* LAYER 1: Subtle Top Gradient Overlay */}
-      <div style={{
-        position: 'absolute',
-        inset: 0,
-        zIndex: 10,
-        background: 'linear-gradient(180deg, rgba(20,26,10,0.08) 0%, rgba(20,26,10,0.22) 45%, rgba(20,26,10,0.5) 75%, rgba(20,26,10,0.78) 100%)',
-        pointerEvents: 'none'
-      }} />
+      {/* Gradient that keeps the copy readable over the photo. */}
+      <div className="pointer-events-none absolute inset-0 z-10 bg-[linear-gradient(180deg,rgba(20,26,10,0.08)_0%,rgba(20,26,10,0.22)_45%,rgba(20,26,10,0.5)_75%,rgba(20,26,10,0.78)_100%)]" />
 
-      {/* LAYER 2: Smooth Animated Fade-to-Page Overlay on Scroll */}
-      <motion.div
-        style={{
-          position: 'absolute',
-          inset: 0,
-          zIndex: 20,
-          backgroundColor: 'var(--bg-page)',
-          opacity: scrollOpacity,
-          pointerEvents: 'none'
-        }}
-      />
+      {/* Page colour fading in as the visitor scrolls away. */}
+      <motion.div className="pointer-events-none absolute inset-0 z-20 bg-page" style={{ opacity: scrollOpacity }} />
 
-      {/* LAYER 3: Main Content Container
-          NOTE: The hero heading is the LCP element — it must be painted at
-          first render. We therefore animate only `y` (a composited transform)
-          and never gate it behind opacity: 0, so Lighthouse can detect it. */}
-      <div
-        style={{
-          maxWidth: '1000px',
-          width: '100%',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          padding: isSmallScreen ? '50px 20px' : '80px 40px',
-          position: 'relative',
-          zIndex: 30
-        }}
-      >
-
-        {/* Content - Name & Headline */}
+      <div className="relative z-30 flex w-full max-w-[1000px] items-center justify-center px-5 py-[50px] lg:px-10 lg:py-20">
+        {/* The h1 is the LCP element: only `y` animates, never opacity, so it paints at once. */}
         <motion.div
           initial={{ y: 30 }}
           animate={{ y: 0 }}
-          transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-          style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', maxWidth: '850px' }}
+          transition={{ duration: 0.8, ease: EASE_OUT_EXPO }}
+          className="flex max-w-[850px] flex-col items-center text-center"
         >
-          {/* Main Heading (LCP element — visible on first paint) */}
           <motion.h1
             initial={{ y: 20 }}
             animate={{ y: 0 }}
-            transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-            style={{
-              fontSize: isSmallScreen ? 'clamp(32px, 8vw, 44px)' : '64px',
-              fontWeight: '500',
-              color: 'var(--text-on-dark)',
-              fontFamily: 'Inter Tight, sans-serif', letterSpacing: '-0.02em',
-              lineHeight: '1.05',
-              marginBottom: '24px',
-              textShadow: '0 4px 20px rgba(28,42,7,0.6)'
-            }}
+            transition={{ duration: 0.8, ease: EASE_OUT_EXPO }}
+            className="mb-6 font-display text-[clamp(32px,8vw,44px)] leading-[1.05] font-medium tracking-[-0.02em] text-on-dark [text-shadow:0_4px_20px_rgba(28,42,7,0.6)] lg:text-[64px]"
           >
-            Hi! i am Amudi Purba
+            Hi, I&apos;m Amudi Purba.
           </motion.h1>
 
-          {/* Sub Heading */}
           <motion.p
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.5, duration: 0.8 }}
-            style={{
-              fontSize: isSmallScreen ? '15px' : '18px',
-              color: 'var(--text-muted-on-dark)',
-              fontFamily: 'Inter, sans-serif',
-              lineHeight: '1.7',
-              marginBottom: '40px',
-              fontWeight: '500',
-              maxWidth: '720px',
-              textShadow: '0 2px 10px rgba(0,0,0,0.7)'
-            }}
+            className="mb-10 max-w-[720px] font-text text-[15px] leading-[1.7] font-medium text-on-dark-muted [text-shadow:0_2px_10px_rgba(0,0,0,0.7)] lg:text-lg"
           >
-            Final-year Information Systems & Technology student at ITB focused on SQL, Python, and statistical analysis, turning data into decision-ready findings.
+            Data analyst and final-year Information Systems student at ITB. I work in SQL, Python and
+            statistics to turn raw data into findings a team can act on.
           </motion.p>
 
-          {/* Action CTA: GPU Accelerated Ultra-Smooth Morphing View Projects Button */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.6, duration: 0.8 }}
-            style={{ display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
-
+            className="flex flex-col items-center gap-5 sm:flex-row sm:gap-7"
+          >
             <ViewProjectsButton />
-
           </motion.div>
         </motion.div>
-
       </div>
     </section>
   );
 };
 
-// Ultra-Smooth GPU-Accelerated Morphing View Projects Button
-const ViewProjectsButton = () => {
-  const [isHovered, setIsHovered] = useState(false);
+/* Two boxes that swap shapes on hover or keyboard focus: the pill shrinks into a
+   lime arrow square while the arrow circle grows into a text rectangle. Pure CSS
+   via `group`, so no re-render runs on hover. */
+const MORPH = 'transition-all duration-[350ms] ease-out-expo will-change-[width,border-radius,background-color,box-shadow]';
+const FADE = 'absolute transition-[opacity,transform] duration-[250ms] ease-out';
+const LABEL = 'font-display text-[15px] font-medium tracking-[0.2px] whitespace-nowrap text-ink';
 
-  // Exact fixed pixel width for pill text box (170px) vs arrow box (52px)
-  const pillWidth = 170;
-  const arrowWidth = 52;
+const ViewProjectsButton = () => (
+  <a
+    href="#projects"
+    className="group inline-flex items-center gap-3 rounded-full transition-[gap] duration-[350ms] ease-out-expo hover:gap-1.5 focus-visible:gap-1.5"
+  >
+    <span
+      className={`relative flex h-[52px] w-[170px] shrink-0 items-center justify-center overflow-hidden rounded-[50px] bg-page-light shadow-[0_4px_20px_rgba(10,10,10,0.35)] ${MORPH} group-hover:w-[52px] group-hover:rounded-none group-hover:bg-lime group-hover:shadow-[0_10px_25px_rgba(226,250,106,0.3)] group-focus-visible:w-[52px] group-focus-visible:rounded-none group-focus-visible:bg-lime`}
+    >
+      <span className={`${FADE} ${LABEL} group-hover:scale-[0.85] group-hover:opacity-0 group-focus-visible:opacity-0`}>
+        View Projects
+      </span>
+      <span className={`${FADE} flex scale-[0.6] text-ink opacity-0 group-hover:scale-100 group-hover:opacity-100 group-focus-visible:scale-100 group-focus-visible:opacity-100`}>
+        <ArrowUpRight size={24} strokeWidth={2.5} />
+      </span>
+    </span>
 
-  return (
-    <a
-      href="#projects"
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
-      style={{
-        display: 'inline-flex',
-        alignItems: 'center',
-        gap: isHovered ? '6px' : '12px',
-        textDecoration: 'none',
-        transition: 'gap 0.35s cubic-bezier(0.16, 1, 0.3, 1)',
-        cursor: 'pointer'
-      }}>
-
-      {/* LEFT BOX: Default 170px White Text Pill -> Morphs on Hover to 52px Sharp Gold Arrow Square */}
-      <div
-        style={{
-          width: isHovered ? `${arrowWidth}px` : `${pillWidth}px`,
-          height: '52px',
-          borderRadius: isHovered ? '0px' : '50px',
-          backgroundColor: isHovered ? '#E2FA6A' : '#F7F7F6',
-          boxShadow: isHovered ? '0 10px 25px rgba(226, 250, 106, 0.3)' : '0 4px 20px rgba(10, 10, 10, 0.35)',
-          transition: 'all 0.35s cubic-bezier(0.16, 1, 0.3, 1)',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          position: 'relative',
-          overflow: 'hidden',
-          flexShrink: 0,
-          willChange: 'width, border-radius, background-color, box-shadow'
-        }}>
-
-        {/* Text "View Projects" (visible when not hovered) */}
-        <span
-          style={{
-            position: 'absolute',
-            color: 'var(--text-primary)',
-            fontWeight: '500',
-            fontSize: '15px',
-            letterSpacing: '0.2px',
-            fontFamily: 'Inter Tight, sans-serif',
-            whiteSpace: 'nowrap',
-            opacity: isHovered ? 0 : 1,
-            transform: isHovered ? 'scale(0.85)' : 'scale(1)',
-            transition: 'opacity 0.25s ease, transform 0.25s ease'
-          }}>
-          View Projects
-        </span>
-
-        {/* Arrow Up Right Icon (visible when hovered) */}
-        <div
-          style={{
-            position: 'absolute',
-            color: 'var(--text-primary)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            opacity: isHovered ? 1 : 0,
-            transform: isHovered ? 'scale(1)' : 'scale(0.6)',
-            transition: 'opacity 0.25s ease, transform 0.25s ease'
-          }}>
-          <ArrowUpRight size={24} strokeWidth={2.5} />
-        </div>
-      </div>
-
-      {/* RIGHT BOX: Default 52px Gold Arrow Circle -> Morphs on Hover to 170px Sharp White Text Rectangle */}
-      <div
-        style={{
-          width: isHovered ? `${pillWidth}px` : `${arrowWidth}px`,
-          height: '52px',
-          borderRadius: isHovered ? '0px' : '50%',
-          backgroundColor: isHovered ? '#F7F7F6' : 'var(--accent-green)',
-          boxShadow: isHovered ? '0 10px 25px rgba(10, 10, 10, 0.3)' : '0 4px 15px rgba(10, 10, 10, 0.35)',
-          transition: 'all 0.35s cubic-bezier(0.16, 1, 0.3, 1)',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          position: 'relative',
-          overflow: 'hidden',
-          flexShrink: 0,
-          willChange: 'width, border-radius, background-color, box-shadow'
-        }}>
-
-        {/* Arrow Up Right Icon (visible when not hovered) */}
-        <div
-          style={{
-            position: 'absolute',
-            color: '#E2FA6A',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            opacity: isHovered ? 0 : 1,
-            transform: isHovered ? 'scale(0.6)' : 'scale(1)',
-            transition: 'opacity 0.25s ease, transform 0.25s ease'
-          }}>
-          <ArrowUpRight size={24} strokeWidth={2.5} />
-        </div>
-
-        {/* Text "View Projects" (visible when hovered) */}
-        <span
-          style={{
-            position: 'absolute',
-            color: 'var(--text-primary)',
-            fontWeight: '500',
-            fontSize: '15px',
-            letterSpacing: '0.2px',
-            fontFamily: 'Inter Tight, sans-serif',
-            whiteSpace: 'nowrap',
-            opacity: isHovered ? 1 : 0,
-            transform: isHovered ? 'scale(1)' : 'scale(0.85)',
-            transition: 'opacity 0.25s ease, transform 0.25s ease'
-          }}>
-          View Projects
-        </span>
-      </div>
-
-    </a>
-  );
-};
+    <span
+      aria-hidden="true"
+      className={`relative flex h-[52px] w-[52px] shrink-0 items-center justify-center overflow-hidden rounded-full bg-accent shadow-[0_4px_15px_rgba(10,10,10,0.35)] ${MORPH} group-hover:w-[170px] group-hover:rounded-none group-hover:bg-page-light group-hover:shadow-[0_10px_25px_rgba(10,10,10,0.3)] group-focus-visible:w-[170px] group-focus-visible:rounded-none group-focus-visible:bg-page-light`}
+    >
+      <span className={`${FADE} flex text-lime group-hover:scale-[0.6] group-hover:opacity-0 group-focus-visible:opacity-0`}>
+        <ArrowUpRight size={24} strokeWidth={2.5} />
+      </span>
+      <span className={`${FADE} ${LABEL} scale-[0.85] opacity-0 group-hover:scale-100 group-hover:opacity-100 group-focus-visible:scale-100 group-focus-visible:opacity-100`}>
+        View Projects
+      </span>
+    </span>
+  </a>
+);

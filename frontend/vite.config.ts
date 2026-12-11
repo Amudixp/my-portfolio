@@ -52,7 +52,6 @@ function inlineCss(): Plugin {
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react(), tailwindcss(), inlineCss()],
-  assetsInclude: ['**/*.glb'],
   build: {
     sourcemap: true,
   },

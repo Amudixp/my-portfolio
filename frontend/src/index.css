@@ -1,10 +1,30 @@
 @import "tailwindcss";
-@import "tw-animate-css";
-@plugin "daisyui";
-@import "@heroui/styles/utilities";
-@import "@heroui/styles/variants";
-@import "@heroui/styles/themes/shared/theme.css";
-@import "@heroui/styles/themes/default/variables.css" layer(theme);
+
+/* Design tokens exposed as Tailwind utilities (bg-page, text-muted, font-heading, ...).
+   `inline` keeps each utility pointing at the :root variable below, so a value is
+   changed in one place only. */
+@theme inline {
+  --color-page: var(--bg-page);
+  --color-page-light: var(--bg-page-light);
+  --color-card: var(--surface-card);
+  --color-pill: var(--surface-pill);
+  --color-dark: var(--surface-dark);
+  --color-glass: var(--surface-glass);
+  --color-glass-light: var(--surface-glass-light);
+  --color-glass-dark: var(--surface-glass-dark);
+  --color-subtle: var(--border-subtle);
+  --color-ink: var(--text-primary);
+  --color-muted: var(--text-secondary);
+  --color-on-dark: var(--text-on-dark);
+  --color-on-dark-muted: var(--text-muted-on-dark);
+  --color-accent: var(--accent-green);
+  --color-lime: var(--accent-lime);
+  --color-sidebar: var(--sidebar-text);
+  /* Named display/text so they never shadow --font-heading/--font-body in :root. */
+  --font-display: var(--font-heading);
+  --font-text: var(--font-body);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
 
 :root {
   /* Earthy green palette (single light theme, dark mode disabled) */
@@ -59,47 +79,39 @@
   }
 }
 
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
-
-html {
-  scroll-behavior: smooth;
-}
-
-body {
-  font-family: var(--font-body);
-  background-color: var(--bg-page);
-  color: var(--text-primary);
-  transition: background-color 0.3s ease, color 0.3s ease;
-}
-
-/* Keep anchored section headings clear of the fixed mobile navbar. */
-html {
-  scroll-padding-top: 84px;
-}
-
-@media (min-width: 1024px) {
+/* Element defaults live in the base layer so every Tailwind utility can
+   override them. (Tailwind's preflight already zeroes margin/padding and sets
+   border-box; an unlayered reset here would beat every spacing utility.) */
+@layer base {
   html {
-    scroll-padding-top: 16px;
+    scroll-behavior: smooth;
+    /* Keep anchored section headings clear of the fixed mobile navbar. */
+    scroll-padding-top: 84px;
   }
-}
 
-[data-theme='light'] body {
-  background-color: var(--bg-page);
-  color: var(--text-primary);
-}
+  @media (min-width: 1024px) {
+    html {
+      scroll-padding-top: 16px;
+    }
+  }
 
-[data-theme='light'] ::-webkit-scrollbar-track {
-  background: var(--surface-pill);
-}
+  body {
+    font-family: var(--font-body);
+    background-color: var(--bg-page);
+    color: var(--text-primary);
+  }
 
-h1, h2, h3, h4, h5, h6 {
-  font-family: var(--font-heading);
-  font-weight: 500;
-  letter-spacing: -0.02em;
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-heading);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+  }
+
+  /* Focus-visible styles for keyboard navigation */
+  *:focus-visible {
+    outline: 2px solid var(--accent-green);
+    outline-offset: 2px;
+  }
 }
 
 /* Earthy green cursor that matches the portfolio accent color (desktop only). */
@@ -135,12 +147,6 @@ h1, h2, h3, h4, h5, h6 {
 }
 ::-webkit-scrollbar-thumb:hover {
   background: #2D400F; /* deeper green */
-}
-
-/* Focus-visible styles for keyboard navigation */
-*:focus-visible {
-  outline: 2px solid var(--accent-green);
-  outline-offset: 2px;
 }
 
 /* Desktop section navigation (sidebar) */

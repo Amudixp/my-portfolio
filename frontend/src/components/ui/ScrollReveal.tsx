@@ -1,9 +1,7 @@
 import React, { useEffect, useRef, useMemo } from 'react';
 import type { ReactNode, RefObject, CSSProperties } from 'react';
-import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { gsap } from '../../lib/gsap';
 
-gsap.registerPlugin(ScrollTrigger);
 
 interface ScrollRevealProps {
   children: ReactNode;
@@ -26,7 +24,7 @@ const ScrollReveal: React.FC<ScrollRevealProps> = ({
   baseRotation = 1,
   blurStrength = 4,
   containerClassName = '',
-  style = {},
+  style,
   wordChunkSize = 1
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -49,14 +47,12 @@ const ScrollReveal: React.FC<ScrollRevealProps> = ({
     chunks.forEach((chunk, index) => {
       nodes.push(
         <span
-          className="inline-block word"
+          className="word inline-block"
           key={index}
           style={{
-            display: 'inline-block',
+            // Starting state for the one-time reveal below.
             opacity: reduceMotion ? 1 : baseOpacity,
-            color: 'inherit',
-            filter: reduceMotion ? 'blur(0px)' : enableBlur ? `blur(${blurStrength}px)` : 'blur(0px)',
-            transition: 'none'
+            filter: reduceMotion || !enableBlur ? 'none' : `blur(${blurStrength}px)`,
           }}
         >
           {chunk.join(' ')}
@@ -70,95 +66,41 @@ const ScrollReveal: React.FC<ScrollRevealProps> = ({
   useEffect(() => {
     const el = containerRef.current;
     if (!el || reduceMotion) return;
-    
+
     const scroller = scrollContainerRef && scrollContainerRef.current ? scrollContainerRef.current : window;
-    const triggers: ScrollTrigger[] = [];
-    const track = (tween: ReturnType<typeof gsap.fromTo>) => {
-      if (tween.scrollTrigger) triggers.push(tween.scrollTrigger);
-    };
-    
-    // Container rotation animation
-    track(gsap.fromTo(
+    const wordElements = el.querySelectorAll<HTMLElement>('.word');
+
+    // One timeline, played once the first time the text comes into view. The
+    // trigger removes itself afterwards, so scrolling back never replays it.
+    const tl = gsap.timeline({
+      scrollTrigger: { trigger: el, scroller, start: 'top 85%', once: true },
+    });
+    tl.fromTo(
       el,
       { transformOrigin: '0% 50%', rotate: baseRotation },
-      {
-        ease: 'none',
-        rotate: 0,
-        scrollTrigger: {
-          trigger: el,
-          scroller,
-          start: 'top 85%',
-          end: 'top 35%',
-          scrub: 0.5,
-          markers: false
-        }
-      }
-    ));
-    
-    const wordElements = el.querySelectorAll<HTMLElement>('.word');
-    
-    // Word opacity animation
-    track(gsap.fromTo(
+      { rotate: 0, duration: 1.2, ease: 'power3.out' },
+      0
+    );
+    tl.fromTo(
       wordElements,
-      { opacity: baseOpacity },
-      {
-        ease: 'none',
-        opacity: 1,
-        duration: 0.5,
-        stagger: 0.05,
-        scrollTrigger: {
-          trigger: el,
-          scroller,
-          start: 'top 85%',
-          end: 'top 30%',
-          scrub: 0.5,
-          markers: false
-        }
-      }
-    ));
-    
-    // Word blur animation
-    if (enableBlur) {
-      track(gsap.fromTo(
-        wordElements,
-        { filter: `blur(${blurStrength}px)` },
-        {
-          ease: 'none',
-          filter: 'blur(0px)',
-          duration: 0.5,
-          stagger: 0.05,
-          scrollTrigger: {
-            trigger: el,
-            scroller,
-            start: 'top 85%',
-            end: 'top 30%',
-            scrub: 0.5,
-            markers: false
-          }
-        }
-      ));
-    }
-    
+      { opacity: baseOpacity, filter: enableBlur ? `blur(${blurStrength}px)` : 'none' },
+      { opacity: 1, filter: 'blur(0px)', duration: 0.6, ease: 'power2.out', stagger: 0.025 },
+      0
+    );
+
     return () => {
-      triggers.forEach((trigger) => trigger.kill());
+      tl.scrollTrigger?.kill();
+      tl.kill();
     };
   }, [scrollContainerRef, enableBlur, baseRotation, baseOpacity, blurStrength, reduceMotion]);
 
   return (
-    <div 
-      ref={containerRef} 
-      className={containerClassName}
-      style={{
-        fontSize: 'inherit',
-        lineHeight: '1.7',
-        fontWeight: '500',
-        color: 'inherit',
-        margin: '0',
-        wordBreak: 'break-word',
-        ...style
-      }}
+    <div
+      ref={containerRef}
+      className={`m-0 font-medium break-words ${containerClassName}`}
+      style={style}
     >
-      <p style={{ margin: 0, color: 'inherit' }}>{splitText}</p>
+      <p className="m-0">{splitText}</p>
     </div>
   );
 };
