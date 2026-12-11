@@ -34,6 +34,11 @@ function App() {
           <Hero />
         </ErrorBoundary>
         <Suspense fallback={<div className="min-h-[70vh]" aria-hidden="true" />}>
+          {/* The desktop section menu floats over the left edge (to ~150px).
+              Below 1800px the centred content would run under it, so the
+              sections after the hero reserve that strip. From 1800px up the
+              content's own margin already clears the menu. */}
+          <div className="lg:max-[1799px]:pl-[136px]">
           <ErrorBoundary>
             <About />
           </ErrorBoundary>
@@ -49,6 +54,7 @@ function App() {
           <ErrorBoundary>
             <Contact />
           </ErrorBoundary>
+          </div>
           <Footer />
         </Suspense>
       </main>
