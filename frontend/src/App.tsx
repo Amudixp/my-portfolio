@@ -30,8 +30,7 @@ function App() {
 
       <Navbar />
 
-      {/* The mobile navbar is fixed at 69px tall; desktop uses a floating sidebar. */}
-      <main id="main-content" className="w-full overflow-x-hidden pt-[69px] lg:pt-0">
+      <main id="main-content" className="w-full overflow-x-hidden">
         <ErrorBoundary>
           <Hero />
         </ErrorBoundary>
