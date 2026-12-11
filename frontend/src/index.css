@@ -233,6 +233,83 @@
   }
 }
 
+/* Parallax on phones and tablets, driven by CSS scroll timelines so the browser
+   runs it on its scroll thread and it never lags the finger. Desktop keeps the
+   framer-motion version (hooks/useParallax.ts); this media query is its exact
+   complement, so the two never apply to the same element. Browsers without
+   scroll timelines (before Chrome 115 and Safari 26) simply get no parallax. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) and (not ((min-width: 1024px) and (hover: hover) and (pointer: fine))) {
+    /* Hero photo trails the page and grows slightly as the visitor scrolls away. */
+    .hero-parallax-img {
+      animation: hero-img-parallax linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 100vh;
+    }
+
+    /* Hero copy drifts down and fades out a little faster than the photo. */
+    .hero-parallax-content {
+      animation:
+        hero-content-drift linear both,
+        hero-content-fade linear both;
+      animation-timeline: scroll(root), scroll(root);
+      animation-range:
+        0 75vh,
+        0 50vh;
+    }
+
+    /* Project screenshots drift a few percent inside their frames while the
+       carousel crosses the screen. The timeline sits on the carousel itself:
+       its subject is the carousel and its scroller is the page, so the
+       horizontal carousel scroll never disturbs it. */
+    .project-shots-timeline {
+      view-timeline: --project-shots block;
+    }
+
+    .project-shot-parallax {
+      animation: project-shot-parallax linear both;
+      animation-timeline: --project-shots;
+    }
+  }
+}
+
+@keyframes hero-img-parallax {
+  from {
+    transform: none;
+  }
+  to {
+    transform: translateY(25%) scale(1.1);
+  }
+}
+
+@keyframes hero-content-drift {
+  from {
+    transform: none;
+  }
+  to {
+    transform: translateY(120px);
+  }
+}
+
+@keyframes hero-content-fade {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* Scaled up 7% so the frame edges never show while the shot drifts. */
+@keyframes project-shot-parallax {
+  from {
+    transform: translateY(-3%) scale(1.07);
+  }
+  to {
+    transform: translateY(3%) scale(1.07);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

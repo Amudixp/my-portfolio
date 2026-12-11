@@ -38,7 +38,7 @@ export const Hero = () => {
         fetchPriority="high"
         decoding="async"
         onLoad={() => setIsImageLoaded(true)}
-        className="pointer-events-none absolute inset-0 z-0 h-full w-full bg-[#0A0A0A] object-cover object-center opacity-85"
+        className="hero-parallax-img pointer-events-none absolute inset-0 z-0 h-full w-full bg-[#0A0A0A] object-cover object-center opacity-85"
         style={parallax ? { scale: heroImageScale, y: heroImageY } : undefined}
       />
 
@@ -70,7 +70,7 @@ export const Hero = () => {
 
       <motion.div
         style={parallax ? { y: heroContentY, opacity: heroContentOpacity } : undefined}
-        className="relative z-30 flex w-full max-w-[1000px] items-center justify-center px-5 py-[50px] lg:px-10 lg:py-20"
+        className="hero-parallax-content relative z-30 flex w-full max-w-[1000px] items-center justify-center px-5 py-[50px] lg:px-10 lg:py-20"
       >
         {/* The h1 is the LCP element: only `y` animates, never opacity, so it paints at once. */}
         <motion.div

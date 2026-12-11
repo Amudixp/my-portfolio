@@ -54,7 +54,7 @@ export const Projects = () => {
         <div
           ref={scrollContainerRef}
           onScroll={handleScroll}
-          className="flex w-full max-w-full min-w-0 snap-x snap-mandatory overflow-x-auto scroll-smooth [scrollbar-width:none] lg:pb-5"
+          className="project-shots-timeline flex w-full max-w-full min-w-0 snap-x snap-mandatory overflow-x-auto scroll-smooth [scrollbar-width:none] lg:pb-5"
         >
           {projects.map((project, index) => (
             <div
