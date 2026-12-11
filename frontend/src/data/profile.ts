@@ -7,7 +7,6 @@ export const profile: ProfileData = {
   location: "Bandung, Indonesia",
   status: "Final-Year Student @ Information System & Technology",
   email: "amudipurba12@gmail.com",
-  phone: "+62-821-1557-5545",
   github: "https://github.com/Amudixp",
   linkedin: "https://www.linkedin.com/in/amudipurba",
   gpa: "3.64 / 4.00 (128 credits)",

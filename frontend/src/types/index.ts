@@ -5,7 +5,8 @@ export interface ProfileData {
   location: string;
   status: string;
   email: string;
-  phone: string;
+  /** Not shown on the site; left out of the bundle so it is not published. */
+  phone?: string;
   github: string;
   linkedin: string;
   gpa: string;
