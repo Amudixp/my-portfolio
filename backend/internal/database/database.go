@@ -2,10 +2,10 @@ package database
 
 import (
 	"context"
+	"embed"
 	"fmt"
-	"os"
-	"path/filepath"
-	"runtime"
+	"io/fs"
+	"path"
 	"time"
 
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -46,34 +46,55 @@ func New(databaseURL string) (*DB, error) {
 	return &DB{Pool: pool}, nil
 }
 
-// RunMigrations executes all SQL migration files.
-func (db *DB) RunMigrations(ctx context.Context) error {
-	// Determine migration directory relative to this source file
-	_, filename, _, _ := runtime.Caller(0)
-	migrationsDir := filepath.Join(filepath.Dir(filename), "migrations")
+// migrationFiles is compiled into the binary so migrations also run where the
+// source tree is not shipped next to the executable (Vercel functions, Docker).
+//
+//go:embed migrations/*.sql
+var migrationFiles embed.FS
 
-	entries, err := os.ReadDir(migrationsDir)
+// migrationLockKey is an arbitrary constant for pg_advisory_xact_lock. It
+// stops two instances that start at the same moment from migrating at once.
+const migrationLockKey = 724_301_118
+
+// RunMigrations executes all SQL migration files in name order inside one
+// transaction. Every migration must be safe to re-run (IF NOT EXISTS, etc.)
+// because this runs on every start.
+func (db *DB) RunMigrations(ctx context.Context) error {
+	entries, err := fs.ReadDir(migrationFiles, "migrations")
 	if err != nil {
-		return fmt.Errorf("failed to read migrations directory: %w", err)
+		return fmt.Errorf("failed to read migrations: %w", err)
+	}
+
+	tx, err := db.Pool.Begin(ctx)
+	if err != nil {
+		return fmt.Errorf("failed to start migration transaction: %w", err)
+	}
+	defer tx.Rollback(ctx)
+
+	if _, err := tx.Exec(ctx, "SELECT pg_advisory_xact_lock($1)", migrationLockKey); err != nil {
+		return fmt.Errorf("failed to take migration lock: %w", err)
 	}
 
 	for _, entry := range entries {
-		if entry.IsDir() || filepath.Ext(entry.Name()) != ".sql" {
+		if entry.IsDir() || path.Ext(entry.Name()) != ".sql" {
 			continue
 		}
 
-		sqlBytes, err := os.ReadFile(filepath.Join(migrationsDir, entry.Name()))
+		sqlBytes, err := migrationFiles.ReadFile("migrations/" + entry.Name())
 		if err != nil {
 			return fmt.Errorf("failed to read migration %s: %w", entry.Name(), err)
 		}
 
-		if _, err := db.Pool.Exec(ctx, string(sqlBytes)); err != nil {
+		if _, err := tx.Exec(ctx, string(sqlBytes)); err != nil {
 			return fmt.Errorf("failed to execute migration %s: %w", entry.Name(), err)
 		}
 
 		fmt.Printf("✓ Migration applied: %s\n", entry.Name())
 	}
 
+	if err := tx.Commit(ctx); err != nil {
+		return fmt.Errorf("failed to commit migrations: %w", err)
+	}
 	return nil
 }
 

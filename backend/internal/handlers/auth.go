@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/Amudixp/portfolio-backend/internal/config"
@@ -52,7 +53,7 @@ func (h *AuthHandler) GitHubLogin(w http.ResponseWriter, r *http.Request) {
 		MaxAge:   600, // 10 minutes
 		HttpOnly: true,
 		SameSite: http.SameSiteLaxMode,
-		Secure:   r.TLS != nil,
+		Secure:   isHTTPS(r),
 	})
 
 	url := h.oauthConfig.AuthCodeURL(state)
@@ -142,7 +143,7 @@ func (h *AuthHandler) GitHubCallback(w http.ResponseWriter, r *http.Request) {
 		Expires:  expiresAt,
 		HttpOnly: true,
 		SameSite: http.SameSiteLaxMode,
-		Secure:   r.TLS != nil,
+		Secure:   isHTTPS(r),
 	})
 
 	// Redirect to CMS dashboard
@@ -211,3 +212,10 @@ func generateState() string {
 
 // Ensure context is used (avoid lint warning)
 var _ = context.Background
+
+// isHTTPS reports whether the client reached us over HTTPS. Behind a proxy
+// such as Vercel the TLS connection ends at the proxy, so r.TLS is nil and the
+// original scheme is only available in X-Forwarded-Proto.
+func isHTTPS(r *http.Request) bool {
+	return r.TLS != nil || strings.EqualFold(r.Header.Get("X-Forwarded-Proto"), "https")
+}
