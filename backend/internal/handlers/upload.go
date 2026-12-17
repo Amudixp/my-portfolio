@@ -1,7 +1,7 @@
 package handlers
 
 import (
-	"crypto/sha256"
+	"crypto/sha1"
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
@@ -25,61 +25,80 @@ func NewUploadHandler(cfg *config.Config) *UploadHandler {
 	return &UploadHandler{cfg: cfg}
 }
 
-// GenerateSignature creates a Cloudinary upload signature.
+// GenerateSignature creates a Cloudinary upload signature. The CMS uploads the
+// file straight to Cloudinary with it, so the bytes never pass through the API.
 func (h *UploadHandler) GenerateSignature(w http.ResponseWriter, r *http.Request) {
-	// Parse optional folder from request body
 	var req struct {
-		Folder string `json:"folder"`
+		Folder       string `json:"folder"`
+		ResourceType string `json:"resourceType"`
 	}
 	if r.Body != nil {
-		json.NewDecoder(r.Body).Decode(&req)
+		_ = json.NewDecoder(r.Body).Decode(&req)
 	}
-	if req.Folder == "" {
-		req.Folder = "portfolio"
+
+	folder := sanitizeFolder(req.Folder)
+	resourceType := "image"
+	if req.ResourceType == "raw" {
+		resourceType = "raw"
 	}
 
 	timestamp := time.Now().Unix()
 
-	// Build the string to sign
-	// Cloudinary requires parameters sorted alphabetically
+	// Only the parameters the CMS sends to Cloudinary are signed. The resource
+	// type is part of the upload URL, not a signed parameter.
 	params := map[string]string{
-		"folder":    req.Folder,
+		"folder":    folder,
 		"timestamp": strconv.FormatInt(timestamp, 10),
 	}
 
-	signature := generateCloudinarySignature(params, h.cfg.CloudinaryAPISecret)
-
 	resp := models.CloudinarySignatureResponse{
-		Signature: signature,
-		Timestamp: timestamp,
-		APIKey:    h.cfg.CloudinaryAPIKey,
-		CloudName: h.cfg.CloudinaryCloudName,
-		Folder:    req.Folder,
+		Signature:    generateCloudinarySignature(params, h.cfg.CloudinaryAPISecret),
+		Timestamp:    timestamp,
+		APIKey:       h.cfg.CloudinaryAPIKey,
+		CloudName:    h.cfg.CloudinaryCloudName,
+		Folder:       folder,
+		ResourceType: resourceType,
 	}
 
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(resp)
 }
 
-// generateCloudinarySignature creates an SHA-256 HMAC signature for Cloudinary.
+// generateCloudinarySignature signs upload parameters the way Cloudinary
+// verifies them by default: sha1 of the params sorted by key, joined as
+// key=value with "&", followed by the API secret.
 func generateCloudinarySignature(params map[string]string, apiSecret string) string {
-	// Sort keys alphabetically
 	keys := make([]string, 0, len(params))
 	for k := range params {
 		keys = append(keys, k)
 	}
 	sort.Strings(keys)
 
-	// Build the string to sign: key1=value1&key2=value2 + apiSecret
-	var parts []string
+	parts := make([]string, 0, len(keys))
 	for _, k := range keys {
 		parts = append(parts, fmt.Sprintf("%s=%s", k, params[k]))
 	}
-	toSign := strings.Join(parts, "&") + apiSecret
 
-	hash := sha256.Sum256([]byte(toSign))
+	hash := sha1.Sum([]byte(strings.Join(parts, "&") + apiSecret))
 	return hex.EncodeToString(hash[:])
 }
 
-// Ensure unused imports don't cause errors
-var _ = strconv.Itoa
+// sanitizeFolder keeps only characters that are safe in a Cloudinary folder
+// path (letters, digits, "-", "_" and "/"), drops leading and trailing
+// slashes, and falls back to "portfolio" when nothing is left.
+func sanitizeFolder(folder string) string {
+	var b strings.Builder
+	for _, c := range folder {
+		switch {
+		case c >= 'a' && c <= 'z', c >= 'A' && c <= 'Z', c >= '0' && c <= '9',
+			c == '-', c == '_', c == '/':
+			b.WriteRune(c)
+		}
+	}
+
+	cleaned := strings.Trim(b.String(), "/")
+	if cleaned == "" {
+		return "portfolio"
+	}
+	return cleaned
+}

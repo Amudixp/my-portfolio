@@ -22,26 +22,10 @@ func NewSkillHandler(db *database.DB) *SkillHandler {
 
 // List returns all skill categories ordered by display_order.
 func (h *SkillHandler) List(w http.ResponseWriter, r *http.Request) {
-	rows, err := h.db.Pool.Query(r.Context(),
-		`SELECT id, category, items, display_order
-		 FROM skill_categories ORDER BY display_order ASC, id ASC`,
-	)
+	skills, err := querySkills(r.Context(), h.db)
 	if err != nil {
 		http.Error(w, `{"error":"failed to fetch skills"}`, http.StatusInternalServerError)
 		return
-	}
-	defer rows.Close()
-
-	skills := []models.SkillCategory{}
-	for rows.Next() {
-		var s models.SkillCategory
-		if err := rows.Scan(&s.ID, &s.Category, &s.Items, &s.DisplayOrder); err != nil {
-			continue
-		}
-		if s.Items == nil {
-			s.Items = []string{}
-		}
-		skills = append(skills, s)
 	}
 
 	w.Header().Set("Content-Type", "application/json")
@@ -57,9 +41,9 @@ func (h *SkillHandler) Create(w http.ResponseWriter, r *http.Request) {
 	}
 
 	err := h.db.Pool.QueryRow(r.Context(),
-		`INSERT INTO skill_categories (category, items, display_order)
-		 VALUES ($1, $2, $3) RETURNING id`,
-		s.Category, s.Items, s.DisplayOrder,
+		`INSERT INTO skill_categories (category, items, icon_url, media_id, display_order)
+		 VALUES ($1, $2, $3, $4, $5) RETURNING id`,
+		s.Category, itemsOrEmpty(s.Items), blankOrNil(s.IconURL), positiveOrNil(s.MediaID), s.DisplayOrder,
 	).Scan(&s.ID)
 
 	if err != nil {
@@ -87,8 +71,9 @@ func (h *SkillHandler) Update(w http.ResponseWriter, r *http.Request) {
 	}
 
 	result, err := h.db.Pool.Exec(r.Context(),
-		`UPDATE skill_categories SET category = $1, items = $2, display_order = $3 WHERE id = $4`,
-		s.Category, s.Items, s.DisplayOrder, id,
+		`UPDATE skill_categories SET category = $1, items = $2, icon_url = $3, media_id = $4, display_order = $5
+		 WHERE id = $6`,
+		s.Category, itemsOrEmpty(s.Items), blankOrNil(s.IconURL), positiveOrNil(s.MediaID), s.DisplayOrder, id,
 	)
 
 	if err != nil {
@@ -128,4 +113,17 @@ func (h *SkillHandler) Delete(w http.ResponseWriter, r *http.Request) {
 
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(map[string]string{"message": "skill category deleted"})
+}
+
+// Reorder rewrites the display order of every skill category in one request.
+func (h *SkillHandler) Reorder(w http.ResponseWriter, r *http.Request) {
+	reorderByID(w, r, h.db, "skill_categories")
+}
+
+// itemsOrEmpty stores an empty list instead of NULL.
+func itemsOrEmpty(items []string) []string {
+	if items == nil {
+		return []string{}
+	}
+	return items
 }

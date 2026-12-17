@@ -1,6 +1,19 @@
 import axios from 'axios';
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8080/api';
+export const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8080/api';
+
+/**
+ * Extracts a readable error message from an Axios error (or any unknown thrown
+ * value) and falls back to `fallback` when nothing useful is available.
+ */
+export function apiErrorMessage(error: unknown, fallback = 'An error occurred'): string {
+  if (axios.isAxiosError(error)) {
+    const data = error.response?.data as { message?: string; error?: string } | undefined;
+    return data?.message || data?.error || error.message || fallback;
+  }
+  if (error instanceof Error) return error.message || fallback;
+  return fallback;
+}
 
 export const api = axios.create({
   baseURL: API_URL,
@@ -30,19 +43,3 @@ api.interceptors.response.use(
     return Promise.reject(error);
   }
 );
-
-export function apiErrorMessage(error: unknown, fallback?: string): string {
-  if (typeof error === 'object' && error !== null && 'response' in error) {
-    const err = error as any;
-    return err.response?.data?.error || err.message || fallback || 'An error occurred';
-  }
-  if (error instanceof Error) return error.message || fallback || 'An error occurred';
-  return fallback || 'An error occurred';
-}
-
-export { API_URL };
-
-
-
-
-

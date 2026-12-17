@@ -1,7 +1,6 @@
 package handlers
 
 import (
-	"context"
 	"encoding/json"
 	"net/http"
 	"strconv"
@@ -22,41 +21,12 @@ func NewProjectHandler(db *database.DB) *ProjectHandler {
 	return &ProjectHandler{db: db}
 }
 
-// List returns all projects ordered by display_order.
+// List returns all projects ordered by display_order, with their metrics.
 func (h *ProjectHandler) List(w http.ResponseWriter, r *http.Request) {
-	rows, err := h.db.Pool.Query(r.Context(),
-		`SELECT id, title, COALESCE(subtitle,''), COALESCE(year,''),
-		        COALESCE(description,''), full_description, tech,
-		        image_url, link, display_order, created_at, updated_at
-		 FROM projects ORDER BY display_order ASC, id ASC`,
-	)
+	projects, err := queryProjects(r.Context(), h.db)
 	if err != nil {
 		http.Error(w, `{"error":"failed to fetch projects"}`, http.StatusInternalServerError)
 		return
-	}
-	defer rows.Close()
-
-	projects := []models.Project{}
-	for rows.Next() {
-		var p models.Project
-		if err := rows.Scan(&p.ID, &p.Title, &p.Subtitle, &p.Year,
-			&p.Description, &p.FullDescription, &p.Tech,
-			&p.ImageURL, &p.Link, &p.DisplayOrder,
-			&p.CreatedAt, &p.UpdatedAt); err != nil {
-			continue
-		}
-		projects = append(projects, p)
-	}
-
-	// Load metrics for all projects
-	for i, p := range projects {
-		metrics, err := h.getMetrics(r.Context(), p.ID)
-		if err == nil {
-			projects[i].Metrics = metrics
-		}
-		if projects[i].Metrics == nil {
-			projects[i].Metrics = []models.ProjectMetric{}
-		}
 	}
 
 	w.Header().Set("Content-Type", "application/json")
@@ -71,13 +41,16 @@ func (h *ProjectHandler) Create(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	normalizeProject(&p)
+
 	now := time.Now()
 	err := h.db.Pool.QueryRow(r.Context(),
-		`INSERT INTO projects (title, subtitle, year, description, full_description, tech, image_url, link, display_order, created_at, updated_at)
-		 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
+		`INSERT INTO projects (title, subtitle, year, description, full_description, tech, image_url, link,
+		                       object_position, media_id, display_order, created_at, updated_at)
+		 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
 		 RETURNING id`,
 		p.Title, p.Subtitle, p.Year, p.Description, p.FullDescription,
-		p.Tech, p.ImageURL, p.Link, p.DisplayOrder, now, now,
+		p.Tech, p.ImageURL, p.Link, p.ObjectPosition, p.MediaID, p.DisplayOrder, now, now,
 	).Scan(&p.ID)
 
 	if err != nil {
@@ -115,16 +88,18 @@ func (h *ProjectHandler) Update(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	normalizeProject(&p)
+
 	now := time.Now()
 	result, err := h.db.Pool.Exec(r.Context(),
 		`UPDATE projects SET
 			title = $1, subtitle = $2, year = $3, description = $4,
 			full_description = $5, tech = $6, image_url = $7, link = $8,
-			display_order = $9, updated_at = $10
-		 WHERE id = $11`,
+			object_position = $9, media_id = $10, display_order = $11, updated_at = $12
+		 WHERE id = $13`,
 		p.Title, p.Subtitle, p.Year, p.Description,
 		p.FullDescription, p.Tech, p.ImageURL, p.Link,
-		p.DisplayOrder, now, id,
+		p.ObjectPosition, p.MediaID, p.DisplayOrder, now, id,
 	)
 
 	if err != nil {
@@ -176,23 +151,21 @@ func (h *ProjectHandler) Delete(w http.ResponseWriter, r *http.Request) {
 	json.NewEncoder(w).Encode(map[string]string{"message": "project deleted"})
 }
 
-func (h *ProjectHandler) getMetrics(ctx context.Context, projectID int) ([]models.ProjectMetric, error) {
-	rows, err := h.db.Pool.Query(ctx,
-		"SELECT id, project_id, value, label FROM project_metrics WHERE project_id = $1",
-		projectID,
-	)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
+// Reorder rewrites the display order of every project in one request.
+func (h *ProjectHandler) Reorder(w http.ResponseWriter, r *http.Request) {
+	reorderByID(w, r, h.db, "projects")
+}
 
-	var metrics []models.ProjectMetric
-	for rows.Next() {
-		var m models.ProjectMetric
-		if err := rows.Scan(&m.ID, &m.ProjectID, &m.Value, &m.Label); err != nil {
-			continue
-		}
-		metrics = append(metrics, m)
+// normalizeProject fills the defaults the database and the clients expect.
+func normalizeProject(p *models.Project) {
+	if p.ObjectPosition == "" {
+		p.ObjectPosition = "center"
 	}
-	return metrics, nil
+	if p.Tech == nil {
+		p.Tech = []string{}
+	}
+	if p.Metrics == nil {
+		p.Metrics = []models.ProjectMetric{}
+	}
+	p.MediaID = positiveOrNil(p.MediaID)
 }

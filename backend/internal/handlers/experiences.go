@@ -23,30 +23,10 @@ func NewExperienceHandler(db *database.DB) *ExperienceHandler {
 
 // List returns all experiences ordered by display_order.
 func (h *ExperienceHandler) List(w http.ResponseWriter, r *http.Request) {
-	rows, err := h.db.Pool.Query(r.Context(),
-		`SELECT id, COALESCE(year,''), title, COALESCE(organization,''),
-		        COALESCE(description,''), tags, logo_url, logo_color,
-		        display_order, created_at, updated_at
-		 FROM experiences ORDER BY display_order ASC, id ASC`,
-	)
+	experiences, err := queryExperiences(r.Context(), h.db)
 	if err != nil {
 		http.Error(w, `{"error":"failed to fetch experiences"}`, http.StatusInternalServerError)
 		return
-	}
-	defer rows.Close()
-
-	experiences := []models.Experience{}
-	for rows.Next() {
-		var e models.Experience
-		if err := rows.Scan(&e.ID, &e.Year, &e.Title, &e.Organization,
-			&e.Description, &e.Tags, &e.LogoURL, &e.LogoColor,
-			&e.DisplayOrder, &e.CreatedAt, &e.UpdatedAt); err != nil {
-			continue
-		}
-		if e.Tags == nil {
-			e.Tags = []string{}
-		}
-		experiences = append(experiences, e)
 	}
 
 	w.Header().Set("Content-Type", "application/json")
@@ -61,13 +41,19 @@ func (h *ExperienceHandler) Create(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	normalizeExperience(&e)
+
 	now := time.Now()
 	err := h.db.Pool.QueryRow(r.Context(),
-		`INSERT INTO experiences (year, title, organization, description, tags, logo_url, logo_color, display_order, created_at, updated_at)
-		 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+		`INSERT INTO experiences (year, title, organization, organization_id, description, tags, logo_url, logo_color,
+		                          media_id, start_year, start_month, end_year, end_month, is_ongoing,
+		                          display_order, created_at, updated_at)
+		 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17)
 		 RETURNING id`,
-		e.Year, e.Title, e.Organization, e.Description,
-		e.Tags, e.LogoURL, e.LogoColor, e.DisplayOrder, now, now,
+		e.Year, e.Title, e.Organization, e.OrganizationID, e.Description,
+		e.Tags, e.LogoURL, e.LogoColor, e.MediaID,
+		e.StartYear, e.StartMonth, e.EndYear, e.EndMonth, e.IsOngoing,
+		e.DisplayOrder, now, now,
 	).Scan(&e.ID)
 
 	if err != nil {
@@ -97,15 +83,20 @@ func (h *ExperienceHandler) Update(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	normalizeExperience(&e)
+
 	now := time.Now()
 	result, err := h.db.Pool.Exec(r.Context(),
 		`UPDATE experiences SET
-			year = $1, title = $2, organization = $3, description = $4,
-			tags = $5, logo_url = $6, logo_color = $7, display_order = $8,
-			updated_at = $9
-		 WHERE id = $10`,
-		e.Year, e.Title, e.Organization, e.Description,
-		e.Tags, e.LogoURL, e.LogoColor, e.DisplayOrder, now, id,
+			year = $1, title = $2, organization = $3, organization_id = $4, description = $5,
+			tags = $6, logo_url = $7, logo_color = $8, media_id = $9,
+			start_year = $10, start_month = $11, end_year = $12, end_month = $13, is_ongoing = $14,
+			display_order = $15, updated_at = $16
+		 WHERE id = $17`,
+		e.Year, e.Title, e.Organization, e.OrganizationID, e.Description,
+		e.Tags, e.LogoURL, e.LogoColor, e.MediaID,
+		e.StartYear, e.StartMonth, e.EndYear, e.EndMonth, e.IsOngoing,
+		e.DisplayOrder, now, id,
 	)
 
 	if err != nil {
@@ -146,4 +137,23 @@ func (h *ExperienceHandler) Delete(w http.ResponseWriter, r *http.Request) {
 
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(map[string]string{"message": "experience deleted"})
+}
+
+// Reorder rewrites the display order of every experience in one request.
+func (h *ExperienceHandler) Reorder(w http.ResponseWriter, r *http.Request) {
+	reorderByID(w, r, h.db, "experiences")
+}
+
+// normalizeExperience maps unset optional fields to NULL so an empty
+// organization picker never trips the organizations foreign key.
+func normalizeExperience(e *models.Experience) {
+	if e.Tags == nil {
+		e.Tags = []string{}
+	}
+	e.OrganizationID = blankOrNil(e.OrganizationID)
+	e.MediaID = positiveOrNil(e.MediaID)
+	if e.IsOngoing {
+		e.EndYear = nil
+		e.EndMonth = nil
+	}
 }

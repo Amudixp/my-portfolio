@@ -21,73 +21,32 @@ func NewEducationHandler(db *database.DB) *EducationHandler {
 
 // Get returns the education data along with certifications and awards.
 func (h *EducationHandler) Get(w http.ResponseWriter, r *http.Request) {
-	// Fetch education (singleton)
-	var edu models.Education
-	err := h.db.Pool.QueryRow(r.Context(),
-		`SELECT id, COALESCE(degree,''), COALESCE(institution,''),
-		        COALESCE(period,''), COALESCE(gpa,''), COALESCE(credits,''),
-		        relevant_courseworks, updated_at
-		 FROM education LIMIT 1`,
-	).Scan(&edu.ID, &edu.Degree, &edu.Institution, &edu.Period,
-		&edu.GPA, &edu.Credits, &edu.RelevantCourseworks, &edu.UpdatedAt)
+	ctx := r.Context()
 
+	edu, err := queryEducation(ctx, h.db)
 	if err != nil {
 		http.Error(w, `{"error":"education not found"}`, http.StatusNotFound)
 		return
 	}
 
-	if edu.RelevantCourseworks == nil {
-		edu.RelevantCourseworks = []string{}
-	}
-
-	// Fetch certifications
-	certRows, err := h.db.Pool.Query(r.Context(),
-		`SELECT id, title, issuer, COALESCE(date,''), link, display_order
-		 FROM certifications ORDER BY display_order ASC, id ASC`,
-	)
+	certs, err := queryCertifications(ctx, h.db)
 	if err != nil {
 		http.Error(w, `{"error":"failed to fetch certifications"}`, http.StatusInternalServerError)
 		return
 	}
-	defer certRows.Close()
 
-	certs := []models.Certification{}
-	for certRows.Next() {
-		var c models.Certification
-		if err := certRows.Scan(&c.ID, &c.Title, &c.Issuer, &c.Date, &c.Link, &c.DisplayOrder); err != nil {
-			continue
-		}
-		certs = append(certs, c)
-	}
-
-	// Fetch awards
-	awardRows, err := h.db.Pool.Query(r.Context(),
-		`SELECT id, title, COALESCE(year,''), description, tag, display_order
-		 FROM awards ORDER BY display_order ASC, id ASC`,
-	)
+	awards, err := queryAwards(ctx, h.db)
 	if err != nil {
 		http.Error(w, `{"error":"failed to fetch awards"}`, http.StatusInternalServerError)
 		return
 	}
-	defer awardRows.Close()
 
-	awards := []models.Award{}
-	for awardRows.Next() {
-		var a models.Award
-		if err := awardRows.Scan(&a.ID, &a.Title, &a.Year, &a.Description, &a.Tag, &a.DisplayOrder); err != nil {
-			continue
-		}
-		awards = append(awards, a)
-	}
-
-	result := models.EducationFull{
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(models.EducationFull{
 		Education:      edu,
 		Certifications: certs,
 		Awards:         awards,
-	}
-
-	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(result)
+	})
 }
 
 // Update updates the education data.

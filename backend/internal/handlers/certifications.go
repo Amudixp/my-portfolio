@@ -22,23 +22,10 @@ func NewCertificationHandler(db *database.DB) *CertificationHandler {
 
 // List returns all certifications.
 func (h *CertificationHandler) List(w http.ResponseWriter, r *http.Request) {
-	rows, err := h.db.Pool.Query(r.Context(),
-		`SELECT id, title, issuer, COALESCE(date,''), link, display_order
-		 FROM certifications ORDER BY display_order ASC, id ASC`,
-	)
+	certs, err := queryCertifications(r.Context(), h.db)
 	if err != nil {
 		http.Error(w, `{"error":"failed to fetch certifications"}`, http.StatusInternalServerError)
 		return
-	}
-	defer rows.Close()
-
-	certs := []models.Certification{}
-	for rows.Next() {
-		var c models.Certification
-		if err := rows.Scan(&c.ID, &c.Title, &c.Issuer, &c.Date, &c.Link, &c.DisplayOrder); err != nil {
-			continue
-		}
-		certs = append(certs, c)
 	}
 
 	w.Header().Set("Content-Type", "application/json")
@@ -54,9 +41,9 @@ func (h *CertificationHandler) Create(w http.ResponseWriter, r *http.Request) {
 	}
 
 	err := h.db.Pool.QueryRow(r.Context(),
-		`INSERT INTO certifications (title, issuer, date, link, display_order)
-		 VALUES ($1, $2, $3, $4, $5) RETURNING id`,
-		c.Title, c.Issuer, c.Date, c.Link, c.DisplayOrder,
+		`INSERT INTO certifications (title, issuer, date, link, image_url, media_id, display_order)
+		 VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id`,
+		c.Title, c.Issuer, c.Date, c.Link, blankOrNil(c.ImageURL), positiveOrNil(c.MediaID), c.DisplayOrder,
 	).Scan(&c.ID)
 
 	if err != nil {
@@ -84,8 +71,10 @@ func (h *CertificationHandler) Update(w http.ResponseWriter, r *http.Request) {
 	}
 
 	result, err := h.db.Pool.Exec(r.Context(),
-		`UPDATE certifications SET title = $1, issuer = $2, date = $3, link = $4, display_order = $5 WHERE id = $6`,
-		c.Title, c.Issuer, c.Date, c.Link, c.DisplayOrder, id,
+		`UPDATE certifications SET title = $1, issuer = $2, date = $3, link = $4,
+		        image_url = $5, media_id = $6, display_order = $7
+		 WHERE id = $8`,
+		c.Title, c.Issuer, c.Date, c.Link, blankOrNil(c.ImageURL), positiveOrNil(c.MediaID), c.DisplayOrder, id,
 	)
 
 	if err != nil {
@@ -125,4 +114,9 @@ func (h *CertificationHandler) Delete(w http.ResponseWriter, r *http.Request) {
 
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(map[string]string{"message": "certification deleted"})
+}
+
+// Reorder rewrites the display order of every certification in one request.
+func (h *CertificationHandler) Reorder(w http.ResponseWriter, r *http.Request) {
+	reorderByID(w, r, h.db, "certifications")
 }

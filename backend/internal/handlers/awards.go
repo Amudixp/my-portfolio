@@ -22,23 +22,10 @@ func NewAwardHandler(db *database.DB) *AwardHandler {
 
 // List returns all awards.
 func (h *AwardHandler) List(w http.ResponseWriter, r *http.Request) {
-	rows, err := h.db.Pool.Query(r.Context(),
-		`SELECT id, title, COALESCE(year,''), description, tag, display_order
-		 FROM awards ORDER BY display_order ASC, id ASC`,
-	)
+	awards, err := queryAwards(r.Context(), h.db)
 	if err != nil {
 		http.Error(w, `{"error":"failed to fetch awards"}`, http.StatusInternalServerError)
 		return
-	}
-	defer rows.Close()
-
-	awards := []models.Award{}
-	for rows.Next() {
-		var a models.Award
-		if err := rows.Scan(&a.ID, &a.Title, &a.Year, &a.Description, &a.Tag, &a.DisplayOrder); err != nil {
-			continue
-		}
-		awards = append(awards, a)
 	}
 
 	w.Header().Set("Content-Type", "application/json")
@@ -54,9 +41,9 @@ func (h *AwardHandler) Create(w http.ResponseWriter, r *http.Request) {
 	}
 
 	err := h.db.Pool.QueryRow(r.Context(),
-		`INSERT INTO awards (title, year, description, tag, display_order)
-		 VALUES ($1, $2, $3, $4, $5) RETURNING id`,
-		a.Title, a.Year, a.Description, a.Tag, a.DisplayOrder,
+		`INSERT INTO awards (title, year, description, tag, image_url, media_id, display_order)
+		 VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id`,
+		a.Title, a.Year, a.Description, a.Tag, blankOrNil(a.ImageURL), positiveOrNil(a.MediaID), a.DisplayOrder,
 	).Scan(&a.ID)
 
 	if err != nil {
@@ -84,8 +71,10 @@ func (h *AwardHandler) Update(w http.ResponseWriter, r *http.Request) {
 	}
 
 	result, err := h.db.Pool.Exec(r.Context(),
-		`UPDATE awards SET title = $1, year = $2, description = $3, tag = $4, display_order = $5 WHERE id = $6`,
-		a.Title, a.Year, a.Description, a.Tag, a.DisplayOrder, id,
+		`UPDATE awards SET title = $1, year = $2, description = $3, tag = $4,
+		        image_url = $5, media_id = $6, display_order = $7
+		 WHERE id = $8`,
+		a.Title, a.Year, a.Description, a.Tag, blankOrNil(a.ImageURL), positiveOrNil(a.MediaID), a.DisplayOrder, id,
 	)
 
 	if err != nil {
@@ -125,4 +114,9 @@ func (h *AwardHandler) Delete(w http.ResponseWriter, r *http.Request) {
 
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(map[string]string{"message": "award deleted"})
+}
+
+// Reorder rewrites the display order of every award in one request.
+func (h *AwardHandler) Reorder(w http.ResponseWriter, r *http.Request) {
+	reorderByID(w, r, h.db, "awards")
 }
