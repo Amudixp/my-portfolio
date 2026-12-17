@@ -17,16 +17,14 @@ export default function Root() {
       <BrowserRouter>
         <Routes>
           <Route path="/login" element={<Login />} />
+          {/* The API redirects here with ?token=… after GitHub login. It must
+              stay outside AdminLayout, which sends signed-out visitors to /login
+              before the token could be read. */}
           <Route path="/callback" element={<OAuthCallback />} />
           
           <Route element={<AdminLayout />}>
             <Route path="/" element={<Navigate to="/dashboard" replace />} />
-            {/* The backend redirects to /dashboard?token=xxx */}
-            <Route path="/dashboard" element={
-              <TokenCheckWrapper>
-                <Dashboard />
-              </TokenCheckWrapper>
-            } />
+            <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/profile" element={<ProfileManager />} />
             <Route path="/projects" element={<ProjectsManager />} />
             <Route path="/experiences" element={<ExperiencesManager />} />
@@ -37,12 +35,4 @@ export default function Root() {
       </BrowserRouter>
     </AuthProvider>
   );
-}
-
-function TokenCheckWrapper({ children }: { children: React.ReactNode }) {
-  const urlParams = new URLSearchParams(window.location.search);
-  if (urlParams.has('token')) {
-    return <OAuthCallback />;
-  }
-  return <>{children}</>;
 }

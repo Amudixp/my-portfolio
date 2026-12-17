@@ -147,7 +147,7 @@ func (h *AuthHandler) GitHubCallback(w http.ResponseWriter, r *http.Request) {
 	})
 
 	// Redirect to CMS dashboard
-	http.Redirect(w, r, h.cfg.CMSURL+"/dashboard?token="+jwtToken, http.StatusTemporaryRedirect)
+	http.Redirect(w, r, h.cfg.CMSURL+"/callback?token="+jwtToken, http.StatusTemporaryRedirect)
 }
 
 // Me returns the current authenticated admin info.
