@@ -3,9 +3,6 @@
   "regions": ["sin1"],
   "buildCommand": "mkdir -p public",
   "outputDirectory": "public",
-  "functions": {
-    "api/index.go": { "maxDuration": 30 }
-  },
   "rewrites": [
     { "source": "/(.*)", "destination": "/api/index?__path=/$1" }
   ]
